@@ -1,6 +1,6 @@
 \# Alex Coffee Desktop
 
-
+Author: Abderlrahman Darwish
 
 A cashier app for a coffee shop in Alexandria: take orders,
 
