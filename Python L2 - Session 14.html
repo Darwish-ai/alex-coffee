@@ -1,0 +1,1631 @@
+<title>Python Level 2, Session 14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one slide per screen, fixed control bar at the bottom, code panels always on an "editor" ground */
+:root{
+  --sd-navy:#0B3A6E; --sd-navy-deep:#062849; --sd-teal:#4BA9C8; --on-navy:#FFFFFF; --on-navy-muted:#B7C9DE;
+  --bg:#F4F7FA; --surface:#FFFFFF; --ink:#0E2238; --muted:#4E6178; --line:#D5DEE8;
+  --blue:#1A6F8F; --on-blue:#FFFFFF; --sun:#E3B544; --sun-soft:#FBF0D2; --blue-soft:#DFF1F7;
+  --good:#16865A; --good-soft:#DDF4EA; --bad:#C93B32; --bad-soft:#FBE3E1;
+  --code-bg:#062849; --code-fg:#E4EBF7; --code-line:#0F3C66; --code-dim:#7F98B8;
+  --syn-k:#FF9DBB; --syn-f:#7FD3F0; --syn-s:#B8E986; --syn-n:#F0C658; --syn-c:#7F98B8;
+  --water:#9CCBF2; --tea:#A4652A;
+  --display:"Ubuntu", "Segoe UI", system-ui, sans-serif;
+  --body:"Ubuntu", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#071A30; --surface:#0D2643; --ink:#E8F0F7; --muted:#9BB0C6; --line:#1E3A5C;
+    --blue:#6CC3DE; --on-blue:#071A30; --sun:#F0C658; --sun-soft:#3A2F12; --blue-soft:#12334F;
+    --good:#4FD39B; --good-soft:#143326; --bad:#FF7A70; --bad-soft:#3D1A18;
+    --code-bg:#041A31; --code-line:#0F3354; --sd-teal:#6CC3DE;
+    --water:#4E86B8; --tea:#C98443;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#071A30; --surface:#0D2643; --ink:#E8F0F7; --muted:#9BB0C6; --line:#1E3A5C;
+  --blue:#6CC3DE; --on-blue:#071A30; --sun:#F0C658; --sun-soft:#3A2F12; --blue-soft:#12334F;
+  --good:#4FD39B; --good-soft:#143326; --bad:#FF7A70; --bad-soft:#3D1A18;
+  --code-bg:#041A31; --code-line:#0F3354; --sd-teal:#6CC3DE;
+  --water:#4E86B8; --tea:#C98443;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;overflow:hidden}
+.progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:4px;background:var(--sun);z-index:30;transition:width .35s ease;width:0}
+.deck{position:relative;height:100%}
+.slide{position:absolute;inset:0 0 68px 0;overflow-y:auto;padding:44px 20px 40px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease,visibility .4s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.inner{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sd-teal);flex:none}
+.slide[data-kind="practice"] .eyebrow::before{background:var(--sun)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.tag.explain{background:var(--blue-soft);color:var(--blue)}
+.tag.check{background:var(--sd-navy);color:var(--on-navy)}
+.tag.practice{background:var(--sun);color:#0B2340}
+.tag.break{background:var(--line);color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.08}
+h1{font-size:clamp(2.8rem,7vw,5.4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.lead{font-size:1.2rem;color:var(--muted);max-width:60ch}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.two > *, .three > *, .four > *{min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:880px){.two,.three{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.four{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ul.clean{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+kbd{font-family:var(--mono);font-size:.85em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+code.inline{font-family:var(--mono);font-size:.9em;background:var(--blue-soft);color:var(--ink);padding:1px 6px;border-radius:5px}
+
+/* code */
+pre.code{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:18px 20px;font-family:var(--mono);font-size:15px;line-height:1.65;overflow-x:auto;position:relative;white-space:pre}
+pre.code.out{background:var(--surface);color:var(--ink);border:1px dashed var(--line)}
+pre.code.out::before{content:"OUTPUT";display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+.tk{color:var(--syn-k)} .tf{color:var(--syn-f)} .ts{color:var(--syn-s)} .tn{color:var(--syn-n)} .tc{color:var(--syn-c);font-style:italic}
+.copy{position:absolute;top:10px;right:10px;font:600 12px var(--body);background:var(--code-line);color:var(--code-fg);border:0;border-radius:6px;padding:5px 10px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+
+/* buttons */
+.btn{font:600 15px var(--body);padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .12s ease,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.btn.sun{background:var(--sun);color:#0B2340;border-color:var(--sun)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--blue)}
+
+/* control bar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));padding:0 16px env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;z-index:25}
+.bar .mid{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.bar .ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .time{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.bar .count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ib{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:18px}
+@media (max-width:640px){.bar .time,.bar .hide-sm{display:none}}
+
+/* notes */
+.notes{position:fixed;right:16px;bottom:84px;width:min(420px,calc(100% - 32px));max-height:45vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 18px 40px -20px rgba(0,0,0,.35);z-index:26;font-size:15px}
+.notes h4{margin:0 0 6px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* title slide */
+.slide.navy{background:var(--sd-navy);color:var(--on-navy)}
+.slide.navy .eyebrow{color:var(--on-navy-muted)}
+.slide.navy .eyebrow::before{background:var(--sun)}
+.slide.navy .lead{color:var(--on-navy-muted)}
+.slide.navy .meta{color:var(--on-navy-muted)}
+.slide.navy .meta b{color:var(--on-navy)}
+.slide.navy .muted{color:var(--on-navy-muted)}
+.slide.navy kbd{background:var(--sd-navy-deep);color:var(--on-navy);border-color:#2A5687}
+.slide.navy .btn.primary{background:var(--sun);border-color:var(--sun);color:#0B2340}
+.slide.navy .editor{box-shadow:0 30px 60px -30px rgba(0,0,0,.6);background:var(--sd-navy-deep)}
+.slide.navy .editor .chrome{background:#0F3C66}
+.logo{width:min(300px,70%);height:auto;display:block;border-radius:10px;-webkit-mask-image:radial-gradient(ellipse 72% 80% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 72% 80% at 50% 50%,#000 70%,transparent 100%)}
+.bar .brand{font:700 15px var(--display);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.bar .brand i{width:10px;height:10px;border-radius:50%;background:var(--sd-teal);display:inline-block}
+.bar .brand i+i{background:var(--sun);margin-left:-5px}
+.bar .brand span{color:var(--blue)}
+.bar .brand small{font:500 12px var(--mono);color:var(--muted);margin-left:4px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:calc(100vh - 200px)}
+@media (max-width:880px){.hero{grid-template-columns:1fr;min-height:0}}
+.hero h1 span{color:var(--sd-teal)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.editor{background:var(--code-bg);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(10,20,40,.55)}
+.editor .chrome{display:flex;gap:7px;padding:12px 14px;background:var(--code-line)}
+.editor .chrome i{width:11px;height:11px;border-radius:50%;background:var(--code-dim);opacity:.6}
+.editor .chrome span{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--code-dim)}
+.editor .body{padding:22px;font-family:var(--mono);font-size:17px;color:var(--code-fg);min-height:150px}
+.editor .term{border-top:1px solid var(--code-line);padding:14px 22px;font-family:var(--mono);font-size:16px;color:var(--syn-s);min-height:52px}
+.caret{display:inline-block;width:9px;height:1.1em;background:var(--syn-n);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* agenda */
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+@media (max-width:760px){.agenda{grid-template-columns:1fr}}
+.ag{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ag:hover{border-color:var(--line);background:var(--surface)}
+.ag .clock{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ag .min{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.split{display:flex;height:34px;border-radius:9px;overflow:hidden;font:600 13px var(--mono)}
+.split div{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.split .e{background:var(--blue);color:var(--on-blue);flex:120}
+.split .p{background:var(--sun);color:#0B2340;flex:50}
+.split .b{background:var(--line);color:var(--muted);flex:10}
+
+/* poll */
+.poll-row{display:grid;grid-template-columns:1fr 200px auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.poll-row{grid-template-columns:1fr;gap:8px}}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.counter{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.counter b{min-width:28px;text-align:center;font-size:18px}
+.counter .btn{width:36px;height:36px;padding:0}
+.level{padding:14px 16px;border-radius:12px;background:var(--blue-soft);font-weight:500}
+
+/* recipe */
+.recipe ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:6px}
+.recipe li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);transition:all .25s}
+.recipe li::before{content:counter(s);font-family:var(--mono);font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--muted);flex:none}
+.recipe li.ran{opacity:.6}
+.recipe li.now{opacity:1;border-color:var(--blue);background:var(--blue-soft);transform:translateX(6px)}
+.cupwrap{display:grid;place-items:center;padding:20px 0 6px}
+.cup{position:relative;width:130px;height:150px;border:5px solid var(--ink);border-top:0;border-radius:0 0 34px 34px;overflow:hidden;background:var(--surface)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--water);transition:height .8s ease,background 1.2s ease}
+.fill[data-state="tea"]{background:var(--tea)}
+.cupbox{position:relative}
+.cupbox .handle{position:absolute;right:-34px;top:28px;width:30px;height:56px;border:5px solid var(--ink);border-left:0;border-radius:0 22px 22px 0}
+.steam{position:absolute;left:50%;top:-56px;transform:translateX(-50%);display:flex;gap:14px;opacity:0;transition:opacity .4s}
+.steam.on{opacity:1}
+.steam span{width:6px;height:40px;border-radius:6px;background:var(--muted);opacity:.5;animation:rise 1.6s ease-in-out infinite}
+.steam span:nth-child(2){animation-delay:.3s}.steam span:nth-child(3){animation-delay:.6s}
+@keyframes rise{0%{transform:translateY(10px) scaleY(.6);opacity:0}50%{opacity:.6}100%{transform:translateY(-12px) scaleY(1);opacity:0}}
+.status{padding:12px 14px;border-radius:10px;background:var(--bg);font-weight:500;min-height:48px}
+.status.good{background:var(--good-soft);color:var(--good)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* interpreter */
+.pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:center}
+@media (max-width:880px){.pipe{grid-template-columns:1fr}.pipe .arrow{transform:rotate(90deg);justify-self:center}}
+.stage{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,box-shadow .3s}
+.stage.on{border-color:var(--blue);box-shadow:0 0 0 5px var(--blue-soft)}
+.stage .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.arrow{font-size:28px;color:var(--muted);transition:color .3s}
+.arrow.on{color:var(--blue)}
+.gear{width:64px;height:64px;align-self:center;color:var(--muted)}
+.stage.on .gear{animation:spin 1.1s linear infinite;color:var(--blue)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.screen{font-family:var(--mono);background:var(--code-bg);color:var(--syn-s);border-radius:9px;padding:12px;min-height:46px}
+
+/* line runner */
+.lines{background:var(--code-bg);border-radius:12px;padding:12px 0;font-family:var(--mono);font-size:15px;color:var(--code-fg);overflow-x:auto}
+.ln{display:flex;gap:16px;padding:5px 18px;border-left:4px solid transparent;transition:background .3s,opacity .3s;white-space:pre}
+.ln .no{color:var(--code-dim);width:18px;text-align:right;flex:none}
+.ln.now{background:var(--code-line);border-left-color:var(--syn-n)}
+.ln.err{border-left-color:var(--bad);background:rgba(220,60,50,.18)}
+.ln.skip{opacity:.3;text-decoration:line-through}
+.console{font-family:var(--mono);font-size:15px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.console .errline{color:var(--bad);font-weight:600}
+
+/* compare */
+.compare .code{font-size:14px}
+
+/* anatomy */
+.anat{display:flex;flex-wrap:wrap;gap:0;font-family:var(--mono);font-size:clamp(1.6rem,4vw,2.6rem);justify-content:center;padding:30px 10px 10px}
+.anat span{position:relative;padding:4px 2px 54px}
+.anat span em{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-family:var(--body);font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;border-top:2px solid currentColor;padding-top:6px}
+.anat .a1{color:var(--blue)} .anat .a1 em{color:var(--blue)}
+.anat .a3{color:var(--good)} .anat .a3 em{color:var(--good)}
+.anat .a2 em{color:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td code{font-family:var(--mono);font-size:14px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* break */
+.breakbox{display:grid;place-items:center;text-align:center;gap:18px;min-height:calc(100vh - 220px)}
+.breakbox .big{font-family:var(--display);font-weight:800;font-size:clamp(4rem,14vw,9rem);line-height:1;font-variant-numeric:tabular-nums}
+
+/* variable boxes */
+.jar{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:10px 0}
+.vbox{width:150px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.vbox .label{font-family:var(--mono);font-size:14px;background:var(--sun);color:#0B2340;padding:4px 12px;border-radius:6px;font-weight:600}
+.vbox .val{width:100%;height:84px;border:3px solid var(--ink);border-top-style:dashed;border-radius:4px 4px 14px 14px;display:grid;place-items:center;font-family:var(--mono);font-size:22px;font-weight:600;background:var(--surface)}
+.vbox .type{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.assign{display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--mono);font-size:clamp(1.4rem,3.4vw,2.2rem);flex-wrap:wrap}
+.assign .nm{color:var(--blue);font-weight:600}
+.assign .eq{color:var(--sun);font-weight:600}
+.assign .vl{color:var(--good);font-weight:600}
+.readdir{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;color:var(--muted)}
+.readdir .track{width:200px;height:4px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.readdir .track i{position:absolute;right:0;top:0;width:40px;height:4px;background:var(--sun);animation:rtl 2.2s ease-in-out infinite}
+@keyframes rtl{0%{right:0}100%{right:160px}}
+
+.mem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:250px;display:flex;flex-direction:column;gap:14px}
+.mem .boxes{display:flex;flex-wrap:wrap;gap:14px}
+.mem .vbox{width:126px}
+.mem .vbox .val{height:64px;font-size:17px}
+.mem .vbox.pop .val{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.6);background:var(--sun-soft)}60%{transform:scale(1.08);background:var(--sun-soft)}100%{transform:scale(1)}}
+.mem .empty{color:var(--muted);font-size:15px}
+
+/* naming chips */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.chip{font:600 16px var(--mono);padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;transition:all .2s}
+.chip small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.chip.ok small{color:var(--good)} .chip.no small{color:var(--bad)}
+
+/* type cards */
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.tcard .tname{font-family:var(--mono);font-size:24px;font-weight:600}
+.tcard .ex{font-family:var(--mono);font-size:15px;background:var(--bg);border-radius:8px;padding:8px 10px}
+.t-int .tname{color:var(--blue)} .t-float .tname{color:var(--good)} .t-str .tname{color:var(--bad)} .t-bool .tname{color:var(--sun)}
+
+/* sorter */
+.sorter{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.sorter .item{font-family:var(--mono);font-size:clamp(2.2rem,6vw,3.6rem);font-weight:600;padding:18px 36px;border-radius:16px;background:var(--code-bg);color:var(--code-fg);min-width:220px}
+.sorter .item.right{box-shadow:0 0 0 5px var(--good)}
+.sorter .item.wrong{box-shadow:0 0 0 5px var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.score{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* predict */
+.predict{display:flex;flex-direction:column;gap:10px}
+.predict .answer{font-family:var(--mono);font-size:18px;font-weight:600;padding:10px 14px;border-radius:9px;background:var(--good-soft);color:var(--good)}
+
+/* trap */
+.trap{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:880px){.trap{grid-template-columns:1fr}}
+.trap .vis{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;align-items:center;min-height:300px}
+.trap .boxes{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:120px}
+.trap .op{font-family:var(--mono);font-size:30px;color:var(--muted)}
+.trap .res .val{border-color:var(--blue)}
+.trap .res.bad .val{border-color:var(--bad);color:var(--bad)}
+.trap .res.good .val{border-color:var(--good);color:var(--good)}
+
+/* practice */
+.task{background:var(--surface);border:2px solid var(--sun);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.task ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.timer{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:12px;background:var(--sun-soft);width:fit-content;max-width:100%;flex-wrap:wrap}
+.timer .t-display{font-family:var(--mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:86px}
+.timer.done .t-display{color:var(--bad);animation:blink 1s steps(1) infinite}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:880px){.quiz{grid-template-columns:1fr}}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.q .qt{font-weight:600}
+.q .qn{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.12em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{font:500 15px var(--mono);padding:10px 12px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.q .why{font-size:14px;color:var(--muted)}
+
+.next{display:flex;gap:16px;align-items:center;padding:18px 20px;border-radius:14px;background:var(--blue-soft)}
+.next .mono{font-size:13px;color:var(--blue)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---- session 2 widgets ---- */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pgrid > *{min-width:0}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+.answer.big{padding:10px 14px;border-radius:9px;background:var(--good-soft);color:var(--good);font-family:var(--mono);font-weight:600;font-size:22px;min-height:52px;display:flex;align-items:center;word-break:break-all}
+.swapbox{display:flex;gap:56px;justify-content:center;position:relative}
+.swapbox .val{transition:transform .6s cubic-bezier(.6,0,.3,1)}
+.swapbox.go .vbox:first-child .val{transform:translateX(206px)}
+.swapbox.go .vbox:last-child .val{transform:translateX(-206px)}
+.strwrap{overflow-x:auto;padding-bottom:6px}
+.str{display:flex;gap:6px;justify-content:center;min-width:max-content;margin:0 auto;padding:4px}
+.ch{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.ch .pi,.ch .ni{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.ch .ni{color:var(--bad);opacity:.8}
+.ch .c{width:44px;height:54px;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;background:var(--surface);font:600 22px var(--mono);transition:background .2s,border-color .2s,transform .2s}
+.ch.sp .c{color:var(--muted)}
+.ch.in .c{background:var(--blue-soft);border-color:var(--blue);transform:translateY(-4px)}
+.ch.pick .c{background:var(--sun);color:#0B2340;border-color:var(--sun);transform:translateY(-6px)}
+.ch .ord{font:600 11px var(--mono);color:var(--blue);min-height:14px}
+.slicer{display:flex;flex-direction:column;gap:12px}
+.fld{display:flex;align-items:center;gap:8px;font:600 14px var(--mono);color:var(--muted)}
+.fld input,.fld select{font:600 16px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:84px}
+.fld.wide{width:100%}
+.fld.wide input{flex:1;min-width:0;width:auto}
+.fld input:focus-visible,.fld select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.vis{font:16px var(--mono);color:var(--muted);padding:8px 12px;background:var(--surface);border:1px dashed var(--line);border-radius:9px;white-space:pre;overflow-x:auto}
+.vis b{color:var(--sun);font-weight:600}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chips2 .btn{font:500 14px var(--mono);padding:8px 12px}
+.chips2 .btn.on{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.mpres{display:flex;flex-direction:column;gap:6px}
+.aligner{display:flex;flex-direction:column;gap:14px}
+.grid30{display:grid;grid-template-columns:repeat(30,26px);gap:2px;min-width:max-content;margin:0 auto}
+.grid30 span{height:34px;display:grid;place-items:center;font:600 16px var(--mono);border-radius:4px;background:var(--surface);border:1px solid var(--line)}
+.grid30 span.k1{background:var(--blue-soft);border-color:var(--blue)}
+.grid30 span.k2{background:var(--sun-soft);border-color:var(--sun)}
+.grid30 span.k3{background:var(--good-soft);border-color:var(--good)}
+.grid30 span.over{background:var(--bad-soft);border-color:var(--bad)}
+.legend{font-size:14px;gap:16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid}
+.legend .k1{background:var(--blue-soft);border-color:var(--blue)}
+.legend .k2{background:var(--sun-soft);border-color:var(--sun)}
+.legend .k3{background:var(--good-soft);border-color:var(--good)}
+.alg{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex-wrap:wrap}
+.alg b{font:600 13px var(--mono)}
+.alg .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.alg .seg button{font:600 14px var(--mono);border:0;background:var(--bg);color:var(--ink);padding:6px 10px;cursor:pointer}
+.alg .seg button.on{background:var(--blue);color:var(--on-blue)}
+.alg input[type=range]{width:110px;accent-color:var(--blue)}
+.alg output{font:600 13px var(--mono);min-width:22px}
+@media (max-width:640px){.swapbox{gap:24px}.swapbox.go .vbox:first-child .val{transform:translateX(174px)}.swapbox.go .vbox:last-child .val{transform:translateX(-174px)}}
+
+/* ---- session 3 widgets ---- */
+.cmp{gap:10px}
+.cmp .fld input{width:110px}
+.cmp .fld select{width:auto}
+.answer.big.f{background:var(--bad-soft);color:var(--bad)}
+.answer.big.e{background:var(--bad-soft);color:var(--bad);font-size:15px}
+.anatomy-list{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.anatomy-list div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+input[type=range]{accent-color:var(--blue)}
+.fld input[type=range]{width:180px;padding:0;border:0;background:none}
+.ln.dim{opacity:.35}
+.ln.hit{background:var(--code-line);border-left-color:var(--syn-s)}
+/* flowchart */
+.flow{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 0}
+.fnode{display:flex;align-items:center;gap:0}
+.dia{width:190px;min-height:64px;display:grid;place-items:center;text-align:center;font:600 15px var(--mono);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px;position:relative;transition:all .3s}
+.dia.q{clip-path:none;border-radius:32px}
+.dia .bd{position:absolute;top:-11px;right:10px;font:600 11px var(--mono);padding:2px 7px;border-radius:99px;background:var(--line);color:var(--muted)}
+.dia .bd:empty{display:none}
+.dia.t{border-color:var(--good);background:var(--good-soft)}
+.dia.t .bd{background:var(--good);color:#fff}
+.dia.fz{border-color:var(--bad);background:var(--bad-soft)}
+.dia.fz .bd{background:var(--bad);color:#fff}
+.dia.skip{opacity:.4}
+.harrow{width:70px;height:2px;background:var(--line);position:relative;margin:0 4px}
+.harrow::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid var(--line);border-right:0}
+.harrow span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:600 11px var(--mono);color:var(--muted)}
+.harrow.on{background:var(--good)} .harrow.on::after{border-left-color:var(--good)} .harrow.on span{color:var(--good)}
+.res{min-width:130px;padding:12px 14px;border:2px dashed var(--line);border-radius:10px;font:600 15px var(--body);color:var(--muted);transition:all .3s}
+.res.on{border-style:solid;border-color:var(--sun);background:var(--sun-soft);color:var(--ink);transform:scale(1.05)}
+.varrow{width:2px;height:30px;background:var(--line);margin-left:94px;position:relative}
+.varrow::after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.varrow span{position:absolute;left:10px;top:6px;font:600 11px var(--mono);color:var(--muted)}
+.varrow.on{background:var(--bad)} .varrow.on::after{border-top-color:var(--bad)} .varrow.on span{color:var(--bad)}
+@media (max-width:640px){.dia{width:150px;font-size:13px}.harrow{width:40px}.varrow{margin-left:74px}.res{min-width:100px}}
+/* logic */
+.seg3{gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;width:fit-content}
+.seg3 button{font:600 15px var(--mono);border:0;background:var(--surface);color:var(--ink);padding:9px 16px;cursor:pointer}
+.seg3 button.on{background:var(--blue);color:var(--on-blue)}
+.btn[aria-pressed="true"].tog{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.btn[aria-pressed="false"].tog{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.gate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono)}
+.pill{padding:8px 12px;border-radius:9px;font-weight:600;font-size:15px;border:2px solid}
+.pill.T{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.pill.F{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.gate .op{font-weight:600;color:var(--muted)}
+.gate .eq{font-size:20px;color:var(--muted)}
+.gate .final{font-size:18px;padding:10px 16px}
+table.tt td,table.tt th{text-align:center;font-family:var(--mono)}
+table.tt tr.cur td{background:var(--sun-soft);font-weight:600}
+table.tt td.T{color:var(--good)} table.tt td.F{color:var(--bad)}
+/* validation steps */
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:15px}
+.step > *{min-width:0}
+.step code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.step .v{font:600 15px var(--mono)}
+.step .v.T{color:var(--good)} .step .v.F{color:var(--bad)}
+.step.off{opacity:.35}
+
+/* ---- Skills Dynamix watermark + badge ---- */
+.deck{z-index:1}
+.wm-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--ink);opacity:.045;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22560%22%20height%3D%22320%22%3E%3Cg%20transform%3D%22rotate%28-24%20280%20160%29%22%20font-family%3D%22Ubuntu%2CSegoe%20UI%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20fill%3D%22%23000%22%3E%3Ctext%20x%3D%2240%22%20y%3D%22150%22%20font-size%3D%2234%22%20letter-spacing%3D%222%22%3ESKILLS%20DYNAMIX%3C/text%3E%3Ctext%20x%3D%2244%22%20y%3D%22182%22%20font-size%3D%2215%22%20letter-spacing%3D%224%22%3ERS-4191%20%C2%B7%20PYTHON%3C/text%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22158%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22158%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22178%22%20r%3D%227%22/%3E%3C/g%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22560%22%20height%3D%22320%22%3E%3Cg%20transform%3D%22rotate%28-24%20280%20160%29%22%20font-family%3D%22Ubuntu%2CSegoe%20UI%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20fill%3D%22%23000%22%3E%3Ctext%20x%3D%2240%22%20y%3D%22150%22%20font-size%3D%2234%22%20letter-spacing%3D%222%22%3ESKILLS%20DYNAMIX%3C/text%3E%3Ctext%20x%3D%2244%22%20y%3D%22182%22%20font-size%3D%2215%22%20letter-spacing%3D%224%22%3ERS-4191%20%C2%B7%20PYTHON%3C/text%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22138%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22158%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22158%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22178%22%20r%3D%227%22/%3E%3C/g%3E%3C/svg%3E");-webkit-mask-size:560px 320px;mask-size:560px 320px}
+.wm-badge{position:absolute;top:22px;right:24px;height:46px;width:auto;border-radius:9px;box-shadow:0 6px 18px -10px rgba(6,40,73,.6);pointer-events:none;user-select:none}
+@media (max-width:640px){.wm-badge{height:32px;top:12px;right:16px}}
+
+/* ---- session 4 widgets ---- */
+.lrow{display:flex;gap:10px;justify-content:center;min-width:max-content;margin:0 auto;padding:6px 4px 4px;align-items:flex-end;min-height:116px}
+.lrow.small{min-height:0;justify-content:flex-start}
+.lbox{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;animation:lin .35s ease}
+@keyframes lin{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.lbox .pi,.lbox .ni{font:12px var(--mono);color:var(--muted)}
+.lbox .ni{color:var(--bad);opacity:.8}
+.lbox .c{min-width:96px;height:56px;padding:0 12px;display:grid;place-items:center;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 16px var(--mono);transition:all .25s}
+.lrow.small .lbox .c{min-width:56px;height:42px;font-size:15px}
+.lbox.pick .c{background:var(--sun);border-color:var(--sun);color:#0B2340;transform:translateY(-6px)}
+.lbox.new .c{border-color:var(--good);background:var(--good-soft)}
+.lbox.cur .c{border-color:var(--sun);background:var(--sun-soft);transform:translateY(-6px)}
+.lbox.done .c{opacity:.45}
+.lrow .empty{color:var(--muted);font-family:var(--mono);align-self:center}
+.lbrak{font:600 34px var(--mono);color:var(--muted);align-self:center;padding-bottom:16px}
+/* aliasing */
+.alias{display:grid;grid-template-columns:90px 1fr;gap:18px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:240px}
+.alias .nm{font:600 15px var(--mono);background:var(--sun);color:#0B2340;padding:6px 10px;border-radius:7px;text-align:center;position:relative}
+.alias .nm::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.alias .obj{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border:2px solid var(--blue);border-radius:12px;background:var(--blue-soft);font:600 14px var(--mono)}
+.alias .obj span{padding:6px 10px;border-radius:7px;background:var(--surface);border:1px solid var(--line)}
+.alias .obj span.new{border-color:var(--good);background:var(--good-soft)}
+.alias .shared{grid-row:span 2;align-self:stretch;display:flex;align-items:center}
+.alias .tag2{font:600 11px var(--mono);color:var(--muted);letter-spacing:.1em;grid-column:2}
+/* range */
+.numline{display:grid;grid-template-columns:repeat(21,38px);gap:4px;min-width:max-content;margin:0 auto}
+.numline span{height:44px;display:grid;place-items:center;border-radius:8px;font:600 15px var(--mono);border:1px solid var(--line);background:var(--surface);color:var(--muted);position:relative}
+.numline span.on{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.numline span.stop{border:2px dashed var(--bad);color:var(--bad)}
+.numline span i{position:absolute;top:-16px;font:600 10px var(--mono);font-style:normal;color:var(--blue)}
+/* queue */
+.queue{display:flex;gap:8px;flex-wrap:wrap}
+.qitem{padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 14px var(--mono);transition:all .3s}
+.qitem.oos{border-style:dashed}
+.qitem.now{border-color:var(--sun);background:var(--sun-soft);transform:translateY(-4px)}
+.qitem.ok{border-color:var(--good);background:var(--good-soft)}
+.qitem.skip{border-color:var(--muted);opacity:.5;text-decoration:line-through}
+.qitem.stopped{border-color:var(--bad);background:var(--bad-soft)}
+.qitem.never{opacity:.25}
+
+/* ---- quiz engine (checkpoint + exit ticket) ---- */
+.qz{display:flex;flex-direction:column;gap:14px}
+.qz-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qz-dots{display:flex;gap:6px;flex-wrap:wrap}
+.qz-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font:600 12px var(--mono);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.qz-dot.cur{border-color:var(--blue);color:var(--blue)}
+.qz-dot.ok{background:var(--good);border-color:var(--good);color:#fff}
+.qz-dot.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.qz-score{margin-left:auto;font:600 14px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.qz-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.qz-type{display:inline-flex;align-items:center;gap:8px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.qz-type b{padding:3px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-weight:600}
+.qz-type b.t-out{background:var(--sun-soft);color:var(--ink)}
+.qz-type b.t-bug{background:var(--bad-soft);color:var(--bad)}
+.qz-type b.t-order{background:var(--good-soft);color:var(--good)}
+.qz-type b.t-fill{background:var(--sun-soft);color:var(--ink)}
+.qz-q{font-size:19px;font-weight:600;max-width:70ch}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.qz-opts{grid-template-columns:1fr}}
+.qz-opt{font:500 16px var(--mono);padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;white-space:pre-wrap}
+.qz-opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.qz-opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.qz-opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.qz-in{font:600 18px var(--mono);padding:10px 12px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%)}
+.qz-in.small{width:140px;font-size:15px;padding:3px 8px;border-radius:6px;background:var(--code-line);color:var(--code-fg);border-color:var(--syn-n)}
+.qz-in:focus-visible,.qz-opt:focus-visible,.qz-line:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.qz-in.right{border-color:var(--good)} .qz-in.wrong{border-color:var(--bad)}
+.qz-lines{background:var(--code-bg);border-radius:12px;padding:10px 0;font:15px var(--mono);color:var(--code-fg);display:flex;flex-direction:column;overflow-x:auto}
+.qz-line{display:flex;gap:14px;align-items:center;padding:7px 16px;border:0;border-left:4px solid transparent;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;white-space:pre}
+.qz-line:hover{background:var(--code-line)}
+.qz-line .no{color:var(--code-dim);width:18px;text-align:right;flex:none}
+.qz-line.sel{background:var(--code-line);border-left-color:var(--syn-n)}
+.qz-line.right{border-left-color:var(--good);background:rgba(40,160,100,.22)}
+.qz-line.wrong{border-left-color:var(--bad);background:rgba(220,60,50,.22)}
+.qz-ord{display:flex;flex-direction:column;gap:6px}
+.qz-orow{display:flex;align-items:center;gap:8px;background:var(--code-bg);color:var(--code-fg);border-radius:9px;padding:6px 8px 6px 14px;font:15px var(--mono);white-space:pre;overflow-x:auto}
+.qz-orow code{flex:1;min-width:0}
+.qz-orow button{width:32px;height:32px;border-radius:7px;border:1px solid var(--code-line);background:var(--code-line);color:var(--code-fg);cursor:pointer;font-size:15px;flex:none}
+.qz-orow.right{box-shadow:inset 4px 0 0 var(--good)} .qz-orow.wrong{box-shadow:inset 4px 0 0 var(--bad)}
+.qz-fb{padding:12px 14px;border-radius:10px;font-weight:500}
+.qz-fb.ok{background:var(--good-soft);color:var(--good)}
+.qz-fb.no{background:var(--bad-soft);color:var(--bad)}
+.qz-fb .muted{color:var(--ink);opacity:.8;font-weight:400}
+.qz-nav{display:flex;gap:10px;flex-wrap:wrap}
+.qz-sum{display:flex;flex-direction:column;gap:12px}
+.qz-big{font:700 clamp(3rem,8vw,5rem)/1 var(--display);font-variant-numeric:tabular-nums}
+.qz-break{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qz-break div{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.qz-break b{font-family:var(--mono)}
+
+.tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.tsplit{display:flex;gap:28px;justify-content:center;align-items:flex-start}
+.tbranch{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tnode{padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font:600 15px var(--mono)}
+.tnode.q{border-radius:28px;border-color:var(--blue)}
+.tnode.leaf{background:var(--sun-soft);border-color:var(--sun);font-family:var(--body)}
+.tlab{font:600 12px var(--mono);padding:2px 8px;border-radius:99px}
+.tlab.yes{background:var(--good-soft);color:var(--good)} .tlab.no{background:var(--bad-soft);color:var(--bad)}
+/* ---- template extras ---- */
+.outcomes{background:var(--sd-navy-deep);border:1px solid #1F4A78;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.outcomes ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px;font-size:18px;color:var(--on-navy)}
+.ptext{font-size:18px;font-weight:600;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.bad-panel{border-color:var(--bad);background:var(--bad-soft)}
+.good-panel{border-color:var(--good);background:var(--good-soft)}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ol.steps li{padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);opacity:.25;transform:translateX(-8px);transition:all .35s}
+ol.steps li.shown{opacity:1;transform:none}
+ol.steps li.now{border-color:var(--blue);background:var(--blue-soft);font-weight:600}
+.qz-text{font-size:20px;line-height:1.6;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.qz-text .qz-in.small{background:var(--surface);color:var(--ink);border-color:var(--sun);font-size:17px}
+.qz-lines.plain{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-family:var(--body);font-size:17px}
+.qz-lines.plain .qz-line:hover,.qz-lines.plain .qz-line.sel{background:var(--blue-soft)}
+.qz-lines.plain .qz-line .no{color:var(--muted)}
+.qz-orow.plain{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-family:var(--body);font-size:17px}
+.qz-lines.plain code,.qz-orow.plain code{font-family:var(--body)}
+.qz-orow.plain button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+
+/* ---- sessions 5–8 shared widgets ---- */
+.kv{display:flex;flex-direction:column;gap:6px}
+.kvrow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left;animation:lin .35s ease}
+.kvrow .k,.kvrow .v{padding:9px 12px;border-radius:9px;border:2px solid var(--line);background:var(--surface);font:600 15px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kvrow .k{border-color:var(--sun);background:var(--sun-soft)}
+.kvrow .ar{text-align:center;color:var(--muted);font-family:var(--mono)}
+.kvrow.pick .v{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.kvrow.new .v,.kvrow.new .k{border-color:var(--good);background:var(--good-soft)}
+.kvrow.chg .v{border-color:var(--good);background:var(--good-soft)}
+.kv .empty{color:var(--muted);font-family:var(--mono)}
+.gridbox{display:grid;gap:8px;justify-content:start;overflow-x:auto;padding:4px}
+.gcell{width:84px;height:58px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--mono);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .25s}
+.gcell small{font-size:11px;color:var(--muted);font-weight:500}
+.gcell.taken{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.gcell.free{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.gcell.pick{box-shadow:0 0 0 4px var(--sun)}
+.gcell.now{transform:scale(1.08);box-shadow:0 0 0 4px var(--blue)}
+.gcell.seen{opacity:.55}
+.ghead{font:600 12px var(--mono);color:var(--muted);display:grid;place-items:center}
+.sim{display:flex;flex-direction:column;gap:10px}
+.file{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.file .fh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font:600 13px var(--mono);color:var(--muted)}
+.file pre{margin:0;padding:12px 14px;font:15px/1.6 var(--mono);color:var(--ink);min-height:120px;white-space:pre-wrap}
+.file pre .hl{background:var(--sun-soft);border-radius:4px}
+.file pre .rm{background:var(--bad-soft);text-decoration:line-through;border-radius:4px}
+.flowx{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fbox{flex:1;min-width:150px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px;transition:all .3s}
+.fbox .lbl{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fbox.on{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.fbox.ok{border-color:var(--good);background:var(--good-soft)}
+.fbox.bad{border-color:var(--bad);background:var(--bad-soft)}
+.fbox.skip{opacity:.35}
+.farrow{align-self:center;font-size:22px;color:var(--muted)}
+.machine{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px}
+@media (max-width:880px){.machine{grid-template-columns:1fr}.machine .farrow{transform:rotate(90deg);justify-self:center}}
+.stack-frames{display:flex;flex-direction:column-reverse;gap:6px;min-height:120px;justify-content:flex-start}
+.frame{padding:10px 12px;border-radius:10px;border:2px solid var(--blue);background:var(--blue-soft);font:600 14px var(--mono);animation:lin .3s ease}
+.frame.main{border-color:var(--line);background:var(--surface)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:4px}
+.mem .vbox{width:auto;min-width:110px;max-width:100%}
+.mem .vbox .val{height:auto;min-height:64px;padding:6px 12px;font-size:15px;overflow-wrap:anywhere;text-align:center}
+
+/* ---- session 15/16 widgets ---- */
+.win{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 10px 28px rgba(11,58,110,.12);min-width:0}
+.win .wt{display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font:600 13px var(--body);color:var(--muted)}
+.win .wt i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.win .wt span{margin-left:6px}
+.win .wb{padding:12px;display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.win .wb > *{min-width:0}
+.tkrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tk-in{font:500 14px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0}
+.tk-btn{font:600 13px var(--body);padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tk-btn:hover{border-color:var(--blue)}
+.tk-btn.primary-tk{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.tk-radio{font:500 13px var(--body);display:inline-flex;gap:4px;align-items:center;margin-right:6px}
+.tvwrap{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.tv{width:100%;border-collapse:collapse;font:13px var(--mono);color:var(--ink)}
+.tv th{background:var(--bg);text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);font-weight:600;position:sticky;top:0}
+.tv td{padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tv tr.new td{background:var(--good-soft);animation:lin .35s ease both}
+.tv tr.sel td{background:var(--sun-soft)}
+.tv tr.dim td{opacity:.35}
+.cur-ln{background:rgba(227,181,68,.22);display:inline-block;min-width:100%;border-radius:4px}
+@media (max-width:880px){.win .wb{grid-template-columns:1fr}}
+
+/* ---- session 16 widgets ---- */
+.gsfiles{display:flex;flex-direction:column;gap:5px;min-height:96px}
+.gsf{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);font:600 13px var(--mono);animation:lin .3s ease}
+.gsf small{font-weight:500;color:var(--muted)}
+.gsf.u{border-color:var(--bad);background:var(--bad-soft)}
+.gsf.m{border-color:var(--sun);background:var(--sun-soft)}
+.gsf.s{border-color:var(--good);background:var(--good-soft)}
+.gsf.c small{color:var(--good)}
+.gscommit{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:500 13px var(--mono);animation:lin .3s ease}
+.gscommit b{color:var(--blue)}
+.tmc{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--mono);cursor:pointer}
+.tmc b{color:var(--blue);font-weight:600}
+.tmc.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.tmc .d{margin-left:auto;color:var(--muted);font-size:12px}
+.gilist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--mono);cursor:pointer}
+.gi span.c{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.gi.commit span.c{background:var(--good-soft);color:var(--good)}
+.gi.ignore span.c{background:var(--bad-soft);color:var(--bad)}
+.gi.right{border-color:var(--good)}
+.gi.wrong{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.aicard{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.aicard .row{gap:8px}
+.aicard .fb{font-size:14px;padding:8px 10px;border-radius:8px}
+.aicard .fb.good{background:var(--good-soft);color:var(--good)}
+.aicard .fb.bad{background:var(--bad-soft);color:var(--bad)}
+.dphases{display:grid;grid-template-columns:1fr 3fr 1fr 1fr;gap:6px}
+.dph{position:relative;overflow:hidden;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.dph b{font-size:15px}.dph small{color:var(--muted);font:500 12px var(--mono)}
+.dph .pf{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--blue);transition:width .25s linear}
+.dph.now{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.dph.done{border-color:var(--good)}
+.dph.done .pf{background:var(--good)}
+.ddorder{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.ddn{height:48px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:lin .3s ease both}
+.ddn small{font:500 10px var(--mono);color:var(--muted)}
+.ddn.done{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.jchips{display:grid;grid-template-columns:repeat(16,1fr);gap:6px}
+.jc{height:42px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 14px var(--mono);cursor:pointer}
+.jc.l2{border-style:dashed}
+.jc.seen{background:var(--blue-soft);border-color:var(--blue)}
+.jc.on{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+@media (max-width:880px){.gilist{grid-template-columns:1fr}.jchips{grid-template-columns:repeat(8,1fr)}.dphases{grid-template-columns:1fr 1fr}}
+
+#aiCards .aicard{padding:12px 14px;font-size:15px}
+
+#aiCards .aicard{padding:12px 14px;font-size:15px}
+.oo-objs{display:flex;gap:10px;flex-wrap:wrap;min-height:84px}
+.oo-obj{flex:1;min-width:210px;padding:12px;border-radius:12px;border:2px solid var(--blue);background:var(--blue-soft);display:flex;flex-direction:column;gap:4px;animation:lin .35s ease;font-size:14px;overflow-wrap:anywhere}
+.oo-obj .lbl{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.oo-obj.flash{box-shadow:0 0 0 4px var(--sun)}
+#ooClass .hl{background:rgba(227,181,68,.32);border-radius:4px}
+#ooBtns .btn:disabled{opacity:.4;cursor:default}
+</style>
+
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<section class="slide navy" data-title="Ship it" data-kind="explain" data-time="" data-notes="Last session. First half: Git and GitHub so every student leaves with a public portfolio repo, plus how to use AI to code without fooling yourself. Second half: demo day, 3 minutes each, then the final exit ticket and the wrap-up. Make it feel like a launch.">
+  <div class="inner">
+    <div class="hero">
+      <div class="stack" style="gap:22px">
+        <img class="logo" alt="Skills Dynamix" src="data:image/jpeg;base64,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">
+        <div class="eyebrow">Python Level 2 · Session 14</div>
+        <h1>Ship it: GitHub and <span>demo day</span></h1>
+        <p class="lead">Put Alex Coffee Desktop under version control, publish it as your portfolio on GitHub, learn to use AI as a careful assistant, and present your app live.</p>
+        <div class="meta">
+          <span><b>RS-4191</b> Web &amp; Software Development</span>
+          <span><b>Mon &amp; Thu</b> 8:00 – 11:00 PM</span>
+          <span><b>Hybrid</b> · Python + VS Code + Git</span>
+          <span><b>Session 14</b> of 14</span>
+        </div>
+        <div class="row"><button class="btn primary" data-go="1">Start the session →</button><span class="muted" style="font-size:14px">Use <kbd>←</kbd> <kbd>→</kbd> to move · <kbd>N</kbd> notes · <kbd>F</kbd> fullscreen</span></div>
+      </div>
+      <div class="editor" aria-label="Terminal animation">
+        <div class="chrome"><i></i><i></i><i></i><span>terminal</span></div>
+        <div class="body"><span id="typed"></span><span class="caret"></span></div>
+        <div class="term" id="typedOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Tonight's plan" data-kind="explain" data-time="" data-notes="Part 1 (before the break): Git on your laptop, then GitHub and a README. Part 2: AI used responsibly, the demo run sheet, 45 minutes of demos, the final exit ticket and what comes next.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Plan</span> 3 hours · 170 min of work + 10 min break</div>
+    <h2>Tonight's plan</h2>
+    <div class="split" aria-label="Time split"><div class="e">Explain 70%</div><div class="p">Practice 30%</div><div class="b"></div></div>
+    <div class="agenda" id="agenda"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Warm-up from Session 13" data-kind="check" data-time="5 min" data-notes="Predict, then reveal. These four ideas will be asked about during the demos, so make sure everyone can say them in their own words.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Warm-up</span> Predict, then reveal</div>
+    <h2>Four questions from last session</h2>
+    <div class="pgrid">
+      <div class="predict"><pre class="code">ttk.Button(root, text="Pay", command=pay())</pre><div class="ptext">What goes wrong?</div><button class="btn" data-toggle="r1">Reveal</button><div class="answer" id="r1" hidden>pay runs once at start-up; the button does nothing → command=pay</div></div>
+      <div class="predict"><div class="ptext">The second INSERT inside <code class="inline">with connect() as con:</code> fails. What happens to the first one?</div><button class="btn" data-toggle="r2">Reveal</button><div class="answer" id="r2" hidden>It is rolled back too: all or nothing</div></div>
+      <div class="predict"><div class="ptext">Why does order_items keep its own price column?</div><button class="btn" data-toggle="r3">Reveal</button><div class="answer" id="r3" hidden>Menu prices change; old receipts must keep the price paid</div></div>
+      <div class="predict"><pre class="code">tree.delete(*tree.get_children())</pre><div class="ptext">What does this line do, and when do we call it?</div><button class="btn" data-toggle="r4">Reveal</button><div class="answer" id="r4" hidden>Clears every row, right before reloading from the database</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Ready for demo day?" data-kind="check" data-time="5 min" data-notes="Quick hands-up check. Anyone failing test 1 sits with a neighbour during Practice 1; anyone without a README writes it in Practice 2. Agree the presenter order now so students can relax.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Homework</span> Session 13 · v1.0, demo plan, README draft</div>
+    <h2>Three checks before we put the app online</h2>
+    <div class="three">
+      <div class="task"><h3>1 · Fresh-folder test</h3><p class="muted">Delete <code class="inline">alexcoffee.db</code>, run <code class="inline">python app.py</code>. The app must rebuild the database and take an order with no traceback.</p></div>
+      <div class="task"><h3>2 · Demo plan</h3><p class="muted">30 s problem · 90 s live demo · 30 s one function explained · 30 s what you learned. Three sample orders already saved.</p></div>
+      <div class="task"><h3>3 · README draft</h3><p class="muted">What it does, screenshot, how to run, built with, what I learned. Tonight it becomes the front page of your GitHub repo.</p></div>
+    </div>
+    <div class="panel"><p class="muted">Not passing check 1? Most common causes: SQL inside app.py with the wrong file name, a missing <code class="inline">db.setup()</code> call, or <code class="inline">command=pay()</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Why version control" data-kind="explain" data-time="5 min" data-notes="Click the commits from oldest to newest. Each commit is a saved snapshot with a message, a date and exactly what changed. Compare with the folder full of app_final.py, app_final2.py... Git is how every software company in the world keeps its code, and GitHub is where employers will look at yours.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Part 1 · Git on your laptop</div>
+    <h2>Git keeps every saved version of your project, with a reason for each change</h2>
+    <div class="two" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <div class="file"><div class="fh"><span>Without Git</span><span>Desktop/</span></div><pre><span class="rm">app.py</span>
+<span class="rm">app_final.py</span>
+<span class="rm">app_final2.py</span>
+<span class="rm">app_final_REALLY.py</span>
+<span class="rm">app_old_working_dont_touch.py</span></pre></div>
+        <div class="panel"><p class="muted">Which one works? What changed between them? Git answers both.</p></div>
+      </div>
+      <div class="stack">
+        <span class="eyebrow">With Git · git log · click a commit</span>
+        <div class="chips2" id="tmList" style="flex-direction:column;align-items:stretch"></div>
+        <div class="file"><div class="fh"><span id="tmHead">commit</span><span id="tmStat"></span></div><pre id="tmBody"></pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Working folder, staging, repository" data-kind="explain" data-time="10 min" data-notes="Drive the simulator live. Sequence: git status, git add app.py, git commit, then edit app.py and git status again, then git add . and commit. The point: git add chooses WHAT goes in the next snapshot; git commit takes the snapshot. Untracked = Git has never seen the file. Modified = changed since the last commit. Staged = ready for the next commit.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> The three places a change lives</div>
+    <h2>git add picks what goes in the snapshot, and git commit takes it</h2>
+    <div class="row"><div class="chips2" id="gsBtns"></div><label class="fld wide" style="max-width:340px"><span>-m</span><input id="gsMsg" type="text" value="First version of Alex Coffee Desktop" spellcheck="false"></label></div>
+    <div class="three">
+      <div class="fbox" id="gsW"><span class="lbl">Working folder</span><div id="gsWf" class="gsfiles"></div></div>
+      <div class="fbox" id="gsS"><span class="lbl">Staging area · next snapshot</span><div id="gsSf" class="gsfiles"></div></div>
+      <div class="fbox" id="gsR"><span class="lbl">Repository · .git</span><div id="gsRf" class="gsfiles"></div></div>
+    </div>
+    <div class="file"><div class="fh"><span>terminal</span><span id="gsCmd"></span></div><pre id="gsOut" style="min-height:96px;max-height:150px;overflow:auto;font-size:13.5px;line-height:1.45"></pre></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Good commits" data-kind="explain" data-time="5 min" data-notes="Toggle weak and strong. A commit message finishes the sentence 'If applied, this commit will...'. One commit = one idea. Employers do read commit histories; a history of 'update' and 'fix' says you don't communicate.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Your history is part of your portfolio</div>
+    <h2>A good commit is one small change with a message that says what and why</h2>
+    <div class="two">
+      <div class="stack">
+        <div class="row"><button class="btn" type="button" id="cmWeak">Weak history</button><button class="btn" type="button" id="cmStrong">Strong history</button></div>
+        <div class="file"><div class="fh"><span>git log --oneline</span><span id="cmTag"></span></div><pre id="cmLog"></pre></div>
+        <div class="status" id="cmNote" aria-live="polite"></div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>git init</code></td><td>Start a repository in this folder (once)</td></tr>
+          <tr><td><code>git status</code></td><td>What is untracked, modified, staged</td></tr>
+          <tr><td><code>git add app.py</code> · <code>git add .</code></td><td>Stage one file · everything</td></tr>
+          <tr><td><code>git commit -m "..."</code></td><td>Save the snapshot with a message</td></tr>
+          <tr><td><code>git log --oneline</code></td><td>The history, one line per commit</td></tr>
+          <tr><td><code>git diff</code></td><td>Exactly what changed since the last commit</td></tr>
+          <tr><td><code>git push</code></td><td>Upload new commits to GitHub</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Practice 1 · Your local repository" data-kind="practice" data-time="10 min" data-notes="git config only once per laptop. On lab machines use your own name and the email of your GitHub account. Create .gitignore BEFORE the first git add, otherwise the database and __pycache__ get committed. Check with git status that alexcoffee.db does not appear.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag practice">Practice 1</span> Real world: start tracking your project</div>
+    <h2>Turn the alex-coffee folder into a Git repository with two commits</h2>
+    <div class="two">
+      <div class="task">
+        <ol>
+          <li>Once per laptop: <code class="inline">git config --global user.name</code> and <code class="inline">user.email</code> (your GitHub email).</li>
+          <li>In the VS Code terminal, inside <code class="inline">alex-coffee</code>: <code class="inline">git init</code>, then <code class="inline">git status</code>.</li>
+          <li>Add <code class="inline">.gitignore</code> (next slide); <code class="inline">alexcoffee.db</code> leaves git status.</li>
+          <li><code class="inline">git add .</code> and commit "First version of Alex Coffee Desktop".</li>
+          <li>Commit README.md with a clear message.</li>
+          <li><b>Stretch:</b> change one line in app.py, run <code class="inline">git diff</code>, then commit it.</li>
+        </ol>
+        <div class="timer" data-min="10"></div>
+        <div class="row"><button class="btn" data-toggle="sol1">Show solution</button></div>
+      </div>
+      <div class="stack">
+<pre class="code out">$ git log --oneline
+3c1d2ab (HEAD -&gt; main) Add README with how to run
+9f04e7b First version of Alex Coffee Desktop</pre>
+<pre class="code" id="sol1" data-copy hidden>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+cd alex-coffee
+git init
+git status
+
+# create .gitignore in VS Code, then:
+git status          # alexcoffee.db is no longer listed
+git add .
+git commit -m "First version of Alex Coffee Desktop"
+
+# edit README.md, then:
+git add README.md
+git commit -m "Add README with how to run"
+git log --oneline</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="What stays out of the repo" data-kind="explain" data-time="10 min" data-notes="Students sort each file, then check. The rule: commit what someone needs to run your app; ignore what the app or the computer can rebuild, and anything secret. A public repo is public forever: bots scan GitHub for API keys within minutes. requirements.txt lists packages you pip-installed; Alex Coffee uses only the standard library (tkinter, sqlite3, csv), so it may be empty, and that's fine.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> .gitignore · virtual environment · requirements.txt</div>
+    <h2>Commit what others need to run your app, and nothing secret or rebuildable</h2>
+    <div class="two" style="grid-template-columns:1.2fr 1fr">
+      <div class="stack">
+        <div id="giList" class="gilist"></div>
+        <div class="row"><button class="btn primary" type="button" id="giCheck">Check my choices</button><button class="btn" type="button" id="giReset">Reset</button></div>
+        <div class="status" id="giNote" aria-live="polite">Click each file to choose Commit or Ignore.</div>
+      </div>
+      <div class="stack">
+        <div class="file"><div class="fh"><span>.gitignore</span><span>one pattern per line</span></div><pre>__pycache__/
+.venv/
+*.db
+report.csv
+receipt_*.txt
+.env</pre></div>
+<pre class="code" data-copy>python -m venv .venv             # private Python
+.venv\Scripts\activate           # Windows
+source .venv/bin/activate        # Mac / Linux
+pip install tabulate
+pip freeze &gt; requirements.txt    # exact versions
+pip install -r requirements.txt  # on another PC</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Push to GitHub" data-kind="explain" data-time="10 min" data-notes="Do it live on your own account. Create the repo WITHOUT a README on GitHub (we already have one), otherwise the first push is rejected. On Windows the first push opens a browser window to sign in (Git Credential Manager). After that, the daily loop is add, commit, push.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Your laptop's repo, copied to the internet</div>
+    <h2>GitHub is a copy of your repository that anyone can see</h2>
+    <div class="two">
+      <ol class="steps" id="gh">
+        <li data-note="Name it alex-coffee, Public, and do NOT tick Add a README: our repo already has one.">1 · github.com → New repository → <code class="inline">alex-coffee</code>, Public, empty</li>
+        <li data-note="origin is the usual nickname for 'my repo on GitHub'. You do this once.">2 · <code class="inline">git remote add origin https://github.com/you/alex-coffee.git</code></li>
+        <li data-note="Makes sure your branch is called main, like on GitHub.">3 · <code class="inline">git branch -M main</code></li>
+        <li data-note="-u remembers the link, so next time plain git push is enough. Windows asks you to sign in through the browser the first time.">4 · <code class="inline">git push -u origin main</code></li>
+        <li data-note="Refresh github.com/you/alex-coffee: your files and README appear. This link goes on your CV.">5 · Refresh the page: your code and README are online</li>
+        <li data-note="Every later change: three commands. Small and often beats one giant commit.">6 · From now on: <code class="inline">git add .</code> → <code class="inline">git commit -m</code> → <code class="inline">git push</code></li>
+      </ol>
+      <div class="stack">
+        <div class="flowx">
+          <div class="fbox" id="ghL"><span class="lbl">Your laptop</span><span class="mono">alex-coffee/.git</span><span class="muted" style="font-size:13px">commits are made here</span></div>
+          <div class="farrow">⇄</div>
+          <div class="fbox" id="ghR"><span class="lbl">GitHub</span><span class="mono">origin</span><span class="muted" style="font-size:13px">push sends · clone / pull receive</span></div>
+        </div>
+        <div class="row"><button class="btn" id="ghPrev">← Back</button><button class="btn primary" id="ghNext">Next step →</button><button class="btn" id="ghReset">Reset</button></div>
+        <div class="status" id="ghNote" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="A README that sells your project" data-kind="explain" data-time="5 min" data-notes="Toggle. The README is the first thing a recruiter or a client sees, usually in under a minute. It must say what the app does, show it (a screenshot), and say how to run it. Write it in English; Markdown: # heading, - bullet, ![alt](file.png) image.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> The front page of your repo</div>
+    <h2>A good README shows what the app does and how to run it in one minute</h2>
+    <div class="two">
+      <div class="stack">
+        <div class="row"><button class="btn" type="button" id="rdWeak">Weak README</button><button class="btn" type="button" id="rdStrong">Strong README</button></div>
+        <div class="file"><div class="fh"><span>README.md</span><span id="rdTag"></span></div><pre id="rdBody" style="min-height:300px;max-height:400px;overflow:auto;font-size:13px;line-height:1.45"></pre></div>
+      </div>
+      <div class="stack">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Markdown</th><th>Shows as</th></tr></thead>
+          <tbody>
+            <tr><td><code># Title</code> · <code>## Section</code></td><td>big heading · smaller heading</td></tr>
+            <tr><td><code>- item</code></td><td>a bullet</td></tr>
+            <tr><td><code>![screenshot](screenshot.png)</code></td><td>an image from the repo</td></tr>
+            <tr><td><code>```</code> … <code>```</code></td><td>a code block</td></tr>
+          </tbody>
+        </table></div>
+        <div class="status" id="rdNote" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Practice 2 · Push and README" data-kind="practice" data-time="10 min" data-notes="Everyone must leave with a working public link. Pair anyone stuck on sign-in with a neighbour. Collect all repo links in the class chat: they are graded (10 points) together with the demo.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag practice">Practice 2</span> Course project · portfolio repo</div>
+    <h2>Publish alex-coffee on GitHub with a strong README</h2>
+    <div class="two">
+      <div class="task">
+        <ol>
+          <li>Create the empty public repo <code class="inline">alex-coffee</code> on GitHub.</li>
+          <li>Connect and push: <code class="inline">remote add</code>, <code class="inline">branch -M main</code>, <code class="inline">push -u origin main</code>.</li>
+          <li>Take a screenshot of the app with an order on screen, save it as <code class="inline">screenshot.png</code> in the folder.</li>
+          <li>Finish README.md (what, screenshot, how to run, built with, what I learned); commit and push.</li>
+          <li>Open your repo link in a browser and paste it in the class chat.</li>
+          <li><b>Stretch:</b> create a virtual environment and a <code class="inline">requirements.txt</code>; add "pip install -r requirements.txt" to How to run.</li>
+        </ol>
+        <div class="timer" data-min="10"></div>
+        <div class="row"><button class="btn" data-toggle="sol2">Show solution</button></div>
+      </div>
+      <div class="stack">
+<pre class="code out">$ git push -u origin main
+Enumerating objects: 9, done.
+Writing objects: 100% (9/9), 48.12 KiB, done.
+To https://github.com/you/alex-coffee.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</pre>
+<pre class="code" id="sol2" data-copy hidden>git remote add origin https://github.com/you/alex-coffee.git
+git branch -M main
+git push -u origin main
+
+# after adding screenshot.png and finishing README.md
+git add screenshot.png README.md
+git commit -m "Add screenshot and full README"
+git push
+
+# stretch
+python -m venv .venv
+.venv\Scripts\activate
+pip freeze &gt; requirements.txt
+git add requirements.txt
+git commit -m "Add requirements.txt"
+git push</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Checkpoint" data-kind="check" data-time="5 min" data-notes="Six questions on Git and GitHub.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Checkpoint</span> 6 questions on the first half</div>
+    <h2>Checkpoint before the break</h2>
+    <div class="qz" id="qzCheck"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Break" data-kind="break" data-time="10 min" data-notes="Start the timer. Presenters: open your app and your repo now so the demo starts instantly.">
+  <div class="inner">
+    <div class="breakbox">
+      <span class="tag break">Break</span>
+      <div class="big" id="breakClock">10:00</div>
+      <p class="lead">Open your app and your GitHub page now. Next: AI as an assistant, then demo day.</p>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="breakStart">Start break</button><button class="btn" id="breakReset">Reset</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Using AI to code responsibly" data-kind="explain" data-time="10 min" data-notes="Go card by card; let the class vote before clicking. The line: AI is fine as a tutor and a reviewer; you stay the author. Never paste secrets, never submit code you can't explain, and treat 'it works' as the start of testing, not the end. In job interviews and on the job you will be asked to explain your own code.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Part 2 · AI is an assistant, you are the developer</div>
+    <h2>Use AI to learn and to check your work, never to replace your understanding</h2>
+    <div class="three" id="aiCards"></div>
+    <div class="status" id="aiNote" aria-live="polite">Decide for each case: good use or risky use?</div>
+  </div>
+</section>
+
+<section class="slide" data-title="Test what the AI gives you" data-kind="explain" data-time="5 min" data-notes="All three functions were written by an AI and all three look fine. Ask for the output before revealing. Lesson: you decide whether code is correct, by running it on edge cases: empty list, wrong characters, a quote in a name.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Working on one example is not the same as correct</div>
+    <h2>AI code looks right, so your test cases decide if it is right</h2>
+    <div class="pgrid">
+      <div class="predict"><pre class="code">def is_valid_phone(p):
+    return p.startswith("01") and len(p) == 11
+
+print(is_valid_phone("01abcdefghi"))</pre><button class="btn" data-toggle="ai1">Reveal</button><div class="answer" id="ai1" hidden>True ← letters pass! Add p.isdigit()</div></div>
+      <div class="predict"><pre class="code">def average(prices):
+    return sum(prices) / len(prices)
+
+print(average([]))</pre><button class="btn" data-toggle="ai2">Reveal</button><div class="answer" id="ai2" hidden>ZeroDivisionError ← no orders today crashes the report</div></div>
+      <div class="predict"><pre class="code">def find(con, name):
+    sql = f"SELECT * FROM products WHERE name='{name}'"
+    return con.execute(sql).fetchall()
+
+find(con, "Mama's Cake")</pre><button class="btn" data-toggle="ai3">Reveal</button><div class="answer" id="ai3" hidden>OperationalError ← the quote breaks the SQL; use ?</div></div>
+      <div class="panel"><h3>Before you accept any AI code</h3><p class="muted">Read every line · ask it "why" for anything new · run it on normal and edge cases · check it uses what you learned (<code class="inline">?</code> placeholders, try/except) · never paste passwords or API keys into a chat.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="The 3-minute demo" data-kind="explain" data-time="5 min" data-notes="Run the timer once at full speed with your own quick demo, or press 'Fast preview' to show the phases. Audience rule: after each demo, one strength and one question. Scores: GitHub + README 10, live demo 10 (part of the 100-point project).">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Explain</span> Demo day run sheet</div>
+    <h2>Every demo follows the same four parts in three minutes</h2>
+    <div class="dphases" id="dmPh"></div>
+    <div class="row"><span class="big mono" id="dmClock" style="font-size:44px;font-weight:700">3:00</span><button class="btn primary" type="button" id="dmStart">Start</button><button class="btn" type="button" id="dmFast">Fast preview</button><button class="btn" type="button" id="dmReset">Reset</button></div>
+    <div class="status" id="dmNote" aria-live="polite">Press Start.</div>
+    <div class="two">
+      <div class="panel"><h3>Presenter</h3><p class="muted">App and repo already open · sample orders saved · zoom the window so the back row can read it · if something breaks, say what you would check, then move on.</p></div>
+      <div class="panel"><h3>Audience</h3><p class="muted">One strength + one question per demo. Questions about the code are the best compliment.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Demo day" data-kind="practice" data-time="40 min" data-notes="Course project milestone: live demo (10 points) + GitHub repo and README (10 points). Press Shuffle once for the order, or use the order agreed earlier. Start the 3-minute timer for each presenter. Ask each presenter to explain one function line by line: db.save_order is the best choice. Fill the score sheet as you go.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag practice">Project</span> Course project · <b>live demo</b> · 45 min</div>
+    <h2>Demo day: show the app you built from zero</h2>
+    <div class="two" style="grid-template-columns:1.2fr 1fr">
+      <div class="task">
+        <h3>Presenter order</h3>
+        <div class="row"><label class="fld"><span>students</span><input id="ddN" type="number" min="2" max="30" value="13"></label><button class="btn" type="button" id="ddShuffle">Shuffle</button></div>
+        <div id="ddOrder" class="ddorder"></div>
+        <div class="timer" data-min="3"></div>
+      </div>
+      <div class="stack">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Scored tonight</th><th>Full marks when…</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr><td>Live demo</td><td>Add → Pay → order in list → report, in 3 min, one function explained</td><td>10</td></tr>
+            <tr><td>GitHub + README</td><td>Public repo, clear commits, README with screenshot and how to run</td><td>10</td></tr>
+          </tbody>
+        </table></div>
+        <div class="panel"><h3>Questions to ask</h3><p class="muted">Why is the price stored in order_items? · What happens if the database is locked? · Where is the SQL, and why there? · What would you add in v2?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Trace the code" data-kind="check" data-time="5 min" data-notes="A last trace with ideas from the whole course: dictionaries, a function, a generator inside sum, f-string formatting and sorted with a key. Paper first, then reveal.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Trace</span> One program, the whole course</div>
+    <h2>Trace the program, then reveal each line</h2>
+    <div class="two">
+<pre class="code">menu = {"Latte": 45, "Tea": 20, "Croissant": 30}
+
+def total(order):
+    return sum(menu[i] * q for i, q in order.items())
+
+order = {"Latte": 2, "Tea": 1}
+print(total(order))
+print(f"{total(order) * 1.14:.2f} EGP")
+print(sorted(menu, key=menu.get)[0])</pre>
+      <div class="stack">
+        <div class="predict"><span class="eyebrow">Line 7 prints</span><button class="btn" data-toggle="tr0">Reveal</button><div class="answer" id="tr0" hidden>110  ← 2 × 45 + 1 × 20</div></div>
+        <div class="predict"><span class="eyebrow">Line 8 prints</span><button class="btn" data-toggle="tr1">Reveal</button><div class="answer" id="tr1" hidden>125.40 EGP</div></div>
+        <div class="predict"><span class="eyebrow">Line 9 prints</span><button class="btn" data-toggle="tr2">Reveal</button><div class="answer" id="tr2" hidden>Tea  ← names sorted by price, cheapest first</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Debug it" data-kind="check" data-time="5 min" data-notes="These are the five Git problems students hit most in their first week. Bug 2 is serious: a leaked key must be revoked at the provider, because the old commit still contains it.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Debug it</span> Find the fix before you reveal</div>
+    <h2>Five Git problems you will meet this week</h2>
+    <div class="pgrid">
+      <div class="predict"><pre class="code">$ git commit -m "Add reports"
+nothing added to commit but untracked files present</pre><button class="btn" data-toggle="d1">Reveal</button><div class="answer" id="d1" hidden>Nothing was staged → git add first, then commit</div></div>
+      <div class="predict"><pre class="code"># pushed .env with API_KEY=... to a public repo,
+# then deleted it in the next commit</pre><button class="btn" data-toggle="d2">Reveal</button><div class="answer" id="d2" hidden>Still in the history → revoke the key now, make a new one, add .env to .gitignore</div></div>
+      <div class="predict"><pre class="code">$ git push -u origin main
+error: src refspec main does not match any</pre><button class="btn" data-toggle="d3">Reveal</button><div class="answer" id="d3" hidden>No commit yet (or branch not named main) → commit first, then git branch -M main</div></div>
+      <div class="predict"><pre class="code"># added *.db to .gitignore,
+# but alexcoffee.db is still in every commit</pre><button class="btn" data-toggle="d4">Reveal</button><div class="answer" id="d4" hidden>It was committed before → git rm --cached alexcoffee.db, then commit</div></div>
+      <div class="predict"><pre class="code">$ git status
+fatal: not a git repository</pre><button class="btn" data-toggle="d5">Reveal</button><div class="answer" id="d5" hidden>Wrong folder → cd into alex-coffee (or git init there)</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bonus challenges" data-kind="practice" data-time="" data-notes="For after the course. Bonus 4 makes a .exe a friend can double-click; it is large (about 10 MB) and some antivirus tools warn about unsigned exe files.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag practice">Bonus</span> Take it further</div>
+    <h2>Bonus challenges</h2>
+    <div class="pgrid">
+      <div class="task"><h3>1 · Tag the release</h3><p class="muted">Mark this commit as v1.0 so you can always find it.</p><button class="btn" data-toggle="b1">Show solution</button><pre class="code" id="b1" data-copy hidden>git tag v1.0
+git push origin v1.0</pre></div>
+      <div class="task"><h3>2 · Undo safely</h3><p class="muted">You broke app.py and haven't committed. Get the last good version back.</p><button class="btn" data-toggle="b2">Show solution</button><pre class="code" id="b2" data-copy hidden>git diff app.py        # see what you changed
+git restore app.py     # back to the last commit</pre></div>
+      <div class="task"><h3>3 · A test file</h3><p class="muted">Add <code class="inline">test_db.py</code> that checks totals and the rollback with <code class="inline">assert</code>.</p><button class="btn" data-toggle="b3">Show solution</button><pre class="code" id="b3" data-copy hidden>import sqlite3
+import db
+
+db.DB = "test.db"
+db.setup()
+oid, total = db.save_order([(1, 2, 45), (5, 1, 30)], "Cash")
+assert total == 136.8
+try:
+    db.save_order([(1, 1, 45), (99, 1, 10)], "Card")
+    assert False, "should have failed"
+except sqlite3.IntegrityError:
+    pass
+print("All tests passed")</pre></div>
+      <div class="task"><h3>4 · A double-click app</h3><p class="muted">Build a Windows .exe with PyInstaller.</p><button class="btn" data-toggle="b4">Show solution</button><pre class="code" id="b4" data-copy hidden>pip install pyinstaller
+pyinstaller --onefile --windowed --name AlexCoffee app.py
+# the program is in dist/AlexCoffee.exe</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Exit ticket" data-kind="check" data-time="10 min" data-notes="The final exit ticket: Git, AI and the whole course.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag check">Check</span> Final exit ticket · 10 questions · 6 question types</div>
+    <h2>Exit ticket</h2>
+    <div class="qz" id="qzExit"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="What comes next: classes and objects" data-kind="explain" data-time="5 min" data-notes="A taste of the next level, not a lesson. Press the buttons in order. Point out: Order is the blueprint; o1 and o2 are two separate orders made from it. Each object keeps its own data (self.customer, self.items), and the functions inside the class (methods) work on that object only. Link it to what they already know: until now an order was a dictionary plus some separate functions; a class puts the data and the functions that use it in one place. Flask, Django and Tkinter apps are all built from classes, so this is the first thing to learn after the course.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Next level</span> Object-oriented programming (OOP) in one slide</div>
+    <h2>A class is a blueprint; every object made from it keeps its own data</h2>
+    <div class="two">
+      <div class="stack">
+<pre class="code" id="ooClass" data-live></pre>
+        <div class="chips2" id="ooBtns"></div>
+        <div class="status" id="ooNote" aria-live="polite"></div>
+      </div>
+      <div class="stack">
+        <div class="file"><div class="fh"><span>class Order</span><span>blueprint</span></div><pre id="ooBlue">customer  →  ?
+items     →  [ ]
+add(name, price)
+total()</pre></div>
+        <div class="oo-objs" id="ooObjs"></div>
+<pre class="code" id="ooLog" data-live></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Fourteen sessions, one real app" data-kind="explain" data-time="5 min" data-notes="Click through a few sessions with the class, from Receipt v0.1 to the portfolio repo. Point out how every Level 2 skill rested on a Level 1 skill. Thank the group.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Wrap-up</span> From print() to a desktop app on GitHub</div>
+    <h2>In fourteen sessions you went from print() to a real app on GitHub</h2>
+    <div class="jchips" id="jrChips"></div>
+    <div class="two">
+      <div class="panel" id="jrCard"></div>
+      <div class="stack">
+        <div class="meter"><i id="jrBar"></i></div>
+        <div class="status" id="jrNote" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="After the course" data-kind="explain" data-time="" data-notes="No homework tonight. Suggest each student picks one path and spends 30 minutes a day on it. The LinkedIn post is the cheapest marketing they will ever do.">
+  <div class="inner">
+    <div class="eyebrow"><span class="tag explain">Next steps</span> Keep the momentum</div>
+    <h2>After the course</h2>
+    <div class="three">
+      <div class="task"><h3>This week</h3><p class="muted">Polish the repo: screenshot, README, clean commits. Fix any feedback from your demo and push v1.1.</p></div>
+      <div class="task"><h3>Share it</h3><p class="muted">A LinkedIn post: what you built, one screenshot, the repo link, one thing you learned. Tag it #Python.</p></div>
+      <div class="task"><h3>Pick a path</h3><p class="muted"><b>Web:</b> Flask, then Django, to put Alex Coffee in the browser. <b>Data:</b> pandas and charts on your sales data. <b>Automation:</b> scripts that save hours at work.</p></div>
+    </div>
+<pre class="code">Built Alex Coffee Desktop: a cashier app in Python (Tkinter + SQLite)
+that takes orders, saves them safely and exports sales reports.
+Code: github.com/you/alex-coffee</pre>
+    <div class="next"><span class="mono">THANK YOU</span><span><b>RS-4191 Python Programming · Skills Dynamix</b> · Keep building, keep committing.</span></div>
+  </div>
+</section>
+
+</main>
+
+<aside class="notes" id="notes" hidden><h4>Instructor notes</h4><div id="notesText"></div></aside>
+
+<nav class="bar" aria-label="Slide controls">
+  <span class="brand hide-sm"><i></i><i></i>Skills <span>Dynamix</span><small>RS-4191</small></span>
+  <button class="btn ib" id="prev" aria-label="Previous slide">←</button>
+  <button class="btn ib" id="next" aria-label="Next slide">→</button>
+  <div class="mid"><span class="tag" id="kind"></span><span class="ttl" id="ttl"></span><span class="time" id="time"></span></div>
+  <span class="count" id="count"></span>
+  <button class="btn hide-sm" id="notesBtn" aria-pressed="false">Notes</button>
+  <button class="btn ib hide-sm" id="fsBtn" aria-label="Fullscreen">⤢</button>
+</nav>
+
+<script>
+(function(){
+/* ---------- syntax highlight ---------- */
+const KW=new Set(['if','else','elif','for','while','def','return','import','from','in','and','or','not','True','False','None','try','except','finally','with','as','break','continue','pass','is','raise','class','lambda']);
+const BI=new Set(['print','input','int','float','str','bool','type','len','open','range','round','sum','min','max','sorted','list','dict','enumerate']);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(code){
+  const re=/(#[^\n]*)|([fF]?"""[\s\S]*?"""|[fF]?"(?:[^"\\\n]|\\.)*"?|[fF]?'(?:[^'\\\n]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+  let out='',last=0,m;
+  while((m=re.exec(code))){
+    out+=esc(code.slice(last,m.index));const t=m[0];
+    if(m[1])out+='<span class="tc">'+esc(t)+'</span>';
+    else if(m[2])out+='<span class="ts">'+esc(t)+'</span>';
+    else if(m[3])out+='<span class="tn">'+t+'</span>';
+    else if(KW.has(t))out+='<span class="tk">'+t+'</span>';
+    else if(BI.has(t))out+='<span class="tf">'+t+'</span>';
+    else out+=esc(t);
+    last=re.lastIndex;
+  }
+  return out+esc(code.slice(last));
+}
+function sel(el){try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
+document.querySelectorAll('pre.code:not(.out)').forEach(el=>{
+  if(el.hasAttribute('data-live'))return;
+  const raw=el.textContent;el.innerHTML=hl(raw);
+  if(el.hasAttribute('data-copy')){
+    const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';
+    b.addEventListener('click',()=>{
+      const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)};
+      try{navigator.clipboard.writeText(raw).then(done,()=>sel(el))}catch(e){sel(el)}
+    });
+    el.appendChild(b);
+  }
+});
+
+/* ---------- deck ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const $=id=>document.getElementById(id);
+function update(){
+  const s=slides[cur];
+  $('progress').style.width=((cur+1)/slides.length*100)+'%';
+  $('count').textContent=(cur+1)+' / '+slides.length;
+  $('ttl').textContent=s.dataset.title;
+  const k=s.dataset.kind;$('kind').className='tag '+k;$('kind').textContent=k;
+  $('time').textContent=s.dataset.time||'';
+  $('notesText').textContent=s.dataset.notes||'No notes for this slide.';
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+}
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  slides[cur].scrollTop=0;update();
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('notesBtn').onclick=()=>{const n=$('notes');n.hidden=!n.hidden;$('notesBtn').setAttribute('aria-pressed',String(!n.hidden))};
+$('fsBtn').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(['ArrowRight','PageDown'].includes(e.key)||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')$('notesBtn').click();
+  else if(e.key==='f'||e.key==='F')$('fsBtn').click();
+});
+let tx=null,ty=null;
+document.addEventListener('touchstart',e=>{if(e.target.closest('.strwrap,input'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){go(cur+(dx<0?1:-1))}tx=null},{passive:true});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+  const t=e.target.closest('[data-toggle]');if(t){const el=$(t.dataset.toggle);el.hidden=!el.hidden;
+    if(/^(Show|Hide)/.test(t.textContent))t.textContent=el.hidden?t.textContent.replace('Hide','Show'):t.textContent.replace('Show','Hide');
+    else if(t.textContent==='Reveal'||t.textContent==='Hide')t.textContent=el.hidden?'Reveal':'Hide';}
+});
+
+const pyStr=v=>"'"+String(v).replace(/'/g,"\\'")+"'";
+const pyList=a=>'['+a.map(v=>typeof v==='number'?String(v):pyStr(v)).join(', ')+']';
+function boxes(arr,opt={}){
+  if(!arr.length)return '<span class="lbrak">[</span><span class="empty">empty</span><span class="lbrak">]</span>';
+  const n=arr.length;
+  return '<span class="lbrak">[</span>'+arr.map((v,i)=>`<button type="button" class="lbox ${opt.pick===i?'pick':''} ${opt.cur===i?'cur':''} ${opt.done!=null&&i<opt.done?'done':''} ${opt.isNew===i?'new':''}" data-i="${i}" aria-label="position ${i}">${opt.noIdx?'':`<span class="pi">${i}</span>`}<span class="c">${esc(typeof v==='number'?v:'"'+v+'"')}</span>${opt.noIdx?'':`<span class="ni">${i-n}</span>`}</button>`).join('')+'<span class="lbrak">]</span>';
+}
+
+/* ---------- stepper with list + accumulating output ---------- */
+function stepper2(p,prog,S,listVals){
+  let step=0;
+  function render(){
+    const s=S[step];
+    $(p+'Lines').innerHTML=prog.map((l,i)=>`<div class="ln ${i===s.line?'now':''}"><span class="no">${i+1}</span><code>${hl(l).replace(/^ {4}/,'&nbsp;&nbsp;&nbsp;&nbsp;').replace(/^ {8}/,'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}</code></div>`).join('');
+    if(listVals&&$(p+'List'))$(p+'List').innerHTML=boxes(listVals,{cur:s.cur,done:s.cur,noIdx:false});
+    $(p+'Boxes').innerHTML=s.mem.length?s.mem.map(m=>`<div class="vbox ${m[0]===s.ch?'pop':''}"><span class="label">${m[0]}</span><div class="val">${esc(m[1])}</div><span class="type">${m[2]}</span></div>`).join(''):'<span class="empty">No boxes yet.</span>';
+    $(p+'Out').textContent=(s.out||[]).join('\n');$(p+'Note').textContent=s.note;
+    $(p+'Prev').disabled=step===0;$(p+'Next').disabled=step===S.length-1;
+  }
+  $(p+'Next').onclick=()=>{if(step<S.length-1){step++;render()}};
+  $(p+'Prev').onclick=()=>{if(step>0){step--;render()}};
+  $(p+'Reset').onclick=()=>{step=0;render()};
+  render();
+}
+
+/* ---------- hero typing (generic) ---------- */
+function heroType(line,outText){
+  const el=$('typed'),out=$('typedOut');if(!el)return;let i=0;
+  const r=s=>hl(s).replace(/\n/g,'<br>').replace(/ {4}/g,'&nbsp;&nbsp;&nbsp;&nbsp;');
+  function type(){ if(i<=line.length){el.innerHTML=r(line.slice(0,i));i++;setTimeout(type,45)} else setTimeout(()=>{out.innerHTML=esc(outText).replace(/\n/g,'<br>');setTimeout(()=>{i=0;out.textContent='';type()},3400)},500)}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=r(line);out.innerHTML=esc(outText).replace(/\n/g,'<br>')}else type();
+}
+/* ---------- agenda (built from AGENDA) ---------- */
+function buildAgenda(A){
+  const titles=slides.map(s=>s.dataset.title);let t=20*60;
+  const fmt=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')};
+  $('agenda').innerHTML=A.map(r=>{const s=fmt(t);t+=r[1];const i=Math.max(0,titles.indexOf(r[2]));return `<button class="ag" data-go="${i}"><span class="clock">${s}</span><span>${esc(r[0])} <span class="tag ${r[3]}" style="margin-left:6px">${r[3]}</span></span><span class="min">${r[1]}m</span></button>`}).join('');
+}
+/* ---------- step-by-step reveal (any <ol class="steps">) ---------- */
+document.querySelectorAll('ol.steps').forEach(ol=>{
+  const items=[...ol.children];let k=0;const id=ol.id;
+  const note=document.getElementById(id+'Note');
+  function render(){items.forEach((li,i)=>{li.classList.toggle('shown',i<k);li.classList.toggle('now',i===k-1)});if(note)note.textContent=k?(items[k-1].dataset.note||items[k-1].textContent):'Press “Next step”.'}
+  const b=n=>document.getElementById(id+n);
+  if(b('Next'))b('Next').onclick=()=>{if(k<items.length){k++;render()}};
+  if(b('Prev'))b('Prev').onclick=()=>{if(k>0){k--;render()}};
+  if(b('Reset'))b('Reset').onclick=()=>{k=0;render()};
+  render();
+});
+/* ---------- shared helpers for sessions 5–8 ---------- */
+const pyVal=v=>typeof v==='number'?(Number.isInteger(v)?String(v):String(v)):typeof v==='boolean'?(v?'True':'False'):pyStr(v);
+const pyDict=d=>'{'+Object.entries(d).map(([k,v])=>pyStr(k)+': '+pyVal(v)).join(', ')+'}';
+function kvRender(el,d,opt={}){
+  const e=Object.entries(d);
+  el.innerHTML=e.length?e.map(([k,v])=>`<button type="button" class="kvrow ${opt.pick===k?'pick':''} ${opt.isNew===k?'new':''} ${opt.chg===k?'chg':''}" data-k="${esc(k)}"><span class="k">"${esc(k)}"</span><span class="ar">→</span><span class="v">${esc(pyVal(v))}</span></button>`).join(''):'<span class="empty">{ } empty</span>';
+}
+function gridRender(el,g,opt={}){
+  const cols=g[0]?g[0].length:0;
+  el.style.gridTemplateColumns=`28px repeat(${cols},auto)`;
+  let h='<span></span>'+Array.from({length:cols},(_,c)=>`<span class="ghead">${c}</span>`).join('');
+  g.forEach((row,r)=>{h+=`<span class="ghead">${r}</span>`+row.map((v,c)=>{const k=r+','+c;return `<button type="button" class="gcell ${v==='Free'?'free':'taken'} ${opt.pick===k?'pick':''} ${opt.now===k?'now':''} ${opt.seen&&opt.seen.has(k)?'seen':''}" data-r="${r}" data-c="${c}" aria-label="row ${r} column ${c}">${esc(v)}<small>[${r}][${c}]</small></button>`}).join('')});
+  el.innerHTML=h;
+}
+heroType('git add .\ngit commit -m "Alex Coffee Desktop v1.0"\ngit push -u origin main','To https://github.com/you/alex-coffee.git\n * [new branch]      main -> main');
+
+/* ---------- time machine: git log ---------- */
+(function(){
+  const C=[
+    ['a1f3c9e','Create db.py with the products table','30 Nov',[['db.py','+38']],'def setup():\n    with connect() as con:\n        con.execute("""CREATE TABLE IF NOT EXISTS products(...)""")'],
+    ['7b2d4e1','Add order screen with cart and total','3 Dec',[['app.py','+64']],'cart_tree = ttk.Treeview(left, columns=("item", "qty", "line"))\ndef add_item():\n    ...'],
+    ['c94e0aa','Save each order in one transaction','3 Dec',[['db.py','+27'],['app.py','+12 −3']],'def save_order(cart, payment):\n    with connect() as con:          # all or nothing\n        ...'],
+    ['e51b7f2','Add reports window and CSV export','3 Dec',[['db.py','+18'],['app.py','+21']],'def open_report():\n    win = tk.Toplevel(root)\n    ...'],
+    ['f0d8a63','Fix duplicate rows in today\'s orders','4 Dec',[['app.py','+1']],'def show_orders():\n+   orders_tree.delete(*orders_tree.get_children())\n    for row in db.todays_orders():']];
+  let pick=C.length-1;
+  function render(){
+    $('tmList').innerHTML=C.slice().reverse().map((c,j)=>{const i=C.length-1-j;return `<button type="button" class="tmc ${i===pick?'on':''}" data-i="${i}"><b>${c[0]}</b><span>${esc(c[1])}</span><span class="d">${c[2]}</span></button>`}).join('');
+    const c=C[pick];$('tmHead').textContent='commit '+c[0]+(pick===C.length-1?' (HEAD -> main)':'');
+    $('tmStat').textContent=c[3].map(f=>f[0]+' '+f[1]).join(' · ');
+    $('tmBody').innerHTML=`<span class="muted">${esc(c[1])}  ·  ${c[2]} 2026</span>\n\n`+esc(c[4]).split('\n').map(l=>l.startsWith('+')?`<span class="hl">${l}</span>`:l).join('\n')+`\n\n<span class="muted">git checkout ${c[0]} would bring the project back to this exact moment.</span>`;
+  }
+  $('tmList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){pick=Number(b.dataset.i);render()}});
+  render();
+})();
+
+/* ---------- git simulator: working · staging · repo ---------- */
+(function(){
+  const B=[['status','git status'],['addapp','git add app.py'],['addall','git add .'],['commit','git commit'],['edit','edit app.py'],['log','git log --oneline'],['reset','Reset']];
+  let F,commits,n;
+  function reset(){F={'app.py':{st:'u',tracked:false},'db.py':{st:'u',tracked:false},'README.md':{st:'u',tracked:false}};commits=[];n=0}
+  const lbl={u:'untracked',m:'modified',s:'staged',c:'committed'};
+  $('gsBtns').innerHTML=B.map(b=>`<button class="btn" type="button" data-g="${b[0]}">${esc(b[1])}</button>`).join('');
+  function out(cmd,text){$('gsCmd').textContent='$ '+cmd;$('gsOut').textContent=text}
+  function render(){
+    $('gsWf').innerHTML=Object.entries(F).map(([f,v])=>`<div class="gsf ${v.st}">${esc(f)}<small>${lbl[v.st]}</small></div>`).join('');
+    const st=Object.entries(F).filter(([f,v])=>v.st==='s');
+    $('gsSf').innerHTML=st.length?st.map(([f,v])=>`<div class="gsf s">${esc(f)}<small>${v.tracked?'modified':'new file'}</small></div>`).join(''):'<span class="muted" style="font-size:13px">empty</span>';
+    $('gsRf').innerHTML=commits.length?commits.slice().reverse().map(c=>`<div class="gscommit"><b>${c[0]}</b> ${esc(c[1])}</div>`).join(''):'<span class="muted" style="font-size:13px">no commits yet</span>';
+  }
+  function status(){const st=Object.entries(F);let t='On branch main\n';if(!commits.length)t+='\nNo commits yet\n';
+    const s=st.filter(e=>e[1].st==='s'),m=st.filter(e=>e[1].st==='m'),u=st.filter(e=>e[1].st==='u');
+    if(s.length)t+='\nChanges to be committed:\n'+s.map(e=>`\t${e[1].tracked?'modified':'new file'}:   ${e[0]}`).join('\n')+'\n';
+    if(m.length)t+='\nChanges not staged for commit:\n'+m.map(e=>`\tmodified:   ${e[0]}`).join('\n')+'\n';
+    if(u.length)t+='\nUntracked files:\n'+u.map(e=>`\t${e[0]}`).join('\n')+'\n';
+    if(!s.length&&!m.length&&!u.length)t+='nothing to commit, working tree clean';return t}
+  $('gsBtns').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;
+    if(g==='reset'){reset();out('git init','Initialized empty Git repository in alex-coffee/.git/')}
+    if(g==='status')out('git status',status());
+    if(g==='addapp'){if(F['app.py'].st!=='c')F['app.py'].st='s';out('git add app.py','(no output: app.py is now staged)')}
+    if(g==='addall'){Object.values(F).forEach(v=>{if(v.st!=='c')v.st='s'});out('git add .','(no output: every change is now staged)')}
+    if(g==='edit'){if(F['app.py'].tracked){F['app.py'].st='m';out('# you edit app.py in VS Code and save','app.py is now modified: different from the last commit.')}else out('# you edit app.py in VS Code and save','app.py is still untracked: Git has never saved it, so it cannot be "modified" yet.')}
+    if(g==='commit'){const msg=$('gsMsg').value.trim()||'Update';const st=Object.entries(F).filter(e=>e[1].st==='s');
+      if(!st.length){const any=Object.values(F).some(v=>v.st==='u'||v.st==='m');out(`git commit -m "${msg}"`,any?'nothing added to commit but untracked files present (use "git add" to track)\n\nTip: git add chooses what goes in the snapshot.':'nothing to commit, working tree clean')}
+      else{n++;const h=(0x9f04e7b+n*0x3c1a5f).toString(16).slice(-7);commits.push([h,msg]);st.forEach(e=>{e[1].st='c';e[1].tracked=true});
+        out(`git commit -m "${msg}"`,`[main${n===1?' (root-commit)':''} ${h}] ${msg}\n ${st.length} file${st.length>1?'s':''} changed`)}}
+    if(g==='log')out('git log --oneline',commits.length?commits.slice().reverse().map((c,i)=>`${c[0]} ${i===0?'(HEAD -> main) ':''}${c[1]}`).join('\n'):"fatal: your current branch 'main' does not have any commits yet");
+    render()});
+  reset();out('git init','Initialized empty Git repository in alex-coffee/.git/');render();
+})();
+
+/* ---------- weak vs strong commit history ---------- */
+(function(){
+  const W=['e2a9c01 final final','b71d3f0 fix','09ac4e2 asdf','5d3e8b7 update','1c0f6aa changes'];
+  const S=['e2a9c01 Add reports window with CSV export','b71d3f0 Fix duplicate rows in today\'s orders','09ac4e2 Validate quantity between 1 and 20','5d3e8b7 Save each order in one transaction','1c0f6aa Create products table and seed the menu'];
+  function show(strong){$('cmLog').textContent=(strong?S:W).join('\n');$('cmTag').textContent=strong?'strong':'weak';
+    $('cmWeak').classList.toggle('primary',!strong);$('cmStrong').classList.toggle('primary',strong);
+    $('cmNote').className='status '+(strong?'good':'bad');
+    $('cmNote').textContent=strong?'Each message completes "If applied, this commit will…": imperative, specific, under about 50 characters, one idea per commit.':'Which commit broke the Pay button? Which one added reports? Nobody can tell, not even you in two weeks.'}
+  $('cmWeak').onclick=()=>show(false);$('cmStrong').onclick=()=>show(true);show(false);
+})();
+
+/* ---------- .gitignore sorter ---------- */
+(function(){
+  const F=[['app.py','commit','Your code: the whole point of the repo.'],['db.py','commit','Your code.'],['README.md','commit','The front page of the repo.'],['requirements.txt','commit','Tells others which packages to install.'],['screenshot.png','commit','Used by the README.'],['.venv/','ignore','Hundreds of MB; anyone can rebuild it from requirements.txt.'],['__pycache__/','ignore','Python makes it automatically.'],['alexcoffee.db','ignore','db.setup() rebuilds it, and real sales data must not be public.'],['report.csv','ignore','Generated by the Export button.'],['.env','ignore','Secrets such as API keys: never public.']];
+  let ch={},checked=false;
+  function render(){$('giList').innerHTML=F.map(([f,a,w])=>{const c=ch[f]||'';const cls=checked&&c?(c===a?'right':'wrong'):'';return `<button type="button" class="gi ${c} ${cls}" data-f="${esc(f)}">${esc(f)}<span class="c">${c||'?'}</span></button>`}).join('')}
+  $('giList').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;ch[f]=ch[f]==='commit'?'ignore':'commit';checked=false;render()});
+  $('giCheck').onclick=()=>{checked=true;render();const done=F.filter(x=>ch[x[0]]).length,right=F.filter(x=>ch[x[0]]===x[1]);const wrong=F.filter(x=>ch[x[0]]&&ch[x[0]]!==x[1]);
+    $('giNote').className='status '+(right.length===F.length?'good':'bad');
+    $('giNote').textContent=done<F.length?`${F.length-done} file(s) not chosen yet. `+(wrong.length?wrong[0][0]+': '+wrong[0][2]:''):right.length===F.length?'All 10 correct. Commit what someone needs to run the app; ignore what can be rebuilt and anything secret.':`${right.length}/10 correct. ${wrong[0][0]} → ${wrong[0][1]}: ${wrong[0][2]}`};
+  $('giReset').onclick=()=>{ch={};checked=false;$('giNote').className='status';$('giNote').textContent='Click each file to choose Commit or Ignore.';render()};
+  render();
+})();
+
+/* ---------- README weak vs strong ---------- */
+(function(){
+  const W='my project\n\npython';
+  const S=`# Alex Coffee Desktop
+
+A cashier app for a coffee shop in Alexandria: take orders,
+save them in SQLite and see today's sales and reports.
+
+![screenshot](screenshot.png)
+
+## How to run
+\`\`\`
+git clone https://github.com/you/alex-coffee.git
+cd alex-coffee
+python app.py
+\`\`\`
+
+## Features
+- Orders with 14% VAT · Cash, Card, InstaPay
+- Today's orders, sales by product, CSV export
+
+## Built with
+Python 3.12 · Tkinter · SQLite
+
+## What I learned
+Separating UI and data, transactions, parameterised SQL.`;
+  function show(strong){$('rdBody').innerHTML=strong?esc(S).split('\n').map(l=>/^#/.test(l)?`<b style="color:var(--blue)">${l}</b>`:l).join('\n'):esc(W);
+    $('rdTag').textContent=strong?'strong':'weak';$('rdWeak').classList.toggle('primary',!strong);$('rdStrong').classList.toggle('primary',strong);
+    $('rdNote').className='status '+(strong?'good':'bad');
+    $('rdNote').textContent=strong?'In 30 seconds a visitor knows what it is, sees it, and can run it.':'A recruiter closes the tab: what is it, what does it look like, how do I run it?'}
+  $('rdWeak').onclick=()=>show(false);$('rdStrong').onclick=()=>show(true);show(false);
+})();
+
+/* ---------- AI: good use or risky use ---------- */
+(function(){
+  const A=[['Paste the error message and ask the AI to explain what it means.',1,'Good: you learn what the error means and still write the fix yourself.'],
+    ['Paste db.py with your real API key inside to ask for help.',0,'Risky: secrets leave your computer. Remove keys and passwords first.'],
+    ['Ask for a complete app.py and submit it without reading it.',0,'Risky: you must explain every line at the demo and in interviews. It is not your work.'],
+    ['Ask the AI to suggest test cases for save_order(), then run them.',1,'Good: it widens your thinking, and running the tests is your check.'],
+    ['Use an AI SQL query built with an f-string because it works.',0,'Risky: "it works" is not "it is safe". Rewrite it with ? placeholders.'],
+    ['Ask the AI to review your function and explain each change before you accept it.',1,'Good: a reviewer that explains makes you a better developer.']];
+  let ans={};
+  function render(){$('aiCards').innerHTML=A.map((a,i)=>{const r=ans[i];return `<div class="aicard"><div>${esc(a[0])}</div><div class="row"><button class="btn ${r===1?'primary':''}" type="button" data-i="${i}" data-v="1">Good use</button><button class="btn ${r===0?'primary':''}" type="button" data-i="${i}" data-v="0">Risky use</button></div>${r!==undefined?`<div class="fb ${a[1]?'good':'bad'}">${r===a[1]?'Correct. ':'Not quite. '}${esc(a[2])}</div>`:''}</div>`}).join('');
+    const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,v])=>A[i][1]===v).length;
+    $('aiNote').className='status '+(done===A.length?'good':'');$('aiNote').textContent=done?`${right} of ${done} correct so far.`+(done===A.length?' Rule: AI can teach and review; you stay the author and the tester.':''):'Decide for each case: good use or risky use?'}
+  $('aiCards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;ans[b.dataset.i]=Number(b.dataset.v);render()});
+  render();
+})();
+
+/* ---------- 3-minute demo timer ---------- */
+(function(){
+  const P=[['The problem',30,'Who uses it and why'],['Live demo',90,'Add → Pay → orders → report'],['One function',30,'Explain it line by line'],['What I learned',30,'One honest lesson']];
+  let t=0,iv=null;const T=P.reduce((a,p)=>a+p[1],0);
+  $('dmPh').innerHTML=P.map((p,i)=>`<div class="dph" id="dmP${i}"><b>${p[0]}</b><small>${p[1]} s · ${p[2]}</small><span class="pf" id="dmF${i}"></span></div>`).join('');
+  function render(){let acc=0;P.forEach((p,i)=>{const el=$('dmP'+i),f=$('dmF'+i);const pr=Math.max(0,Math.min(1,(t-acc)/p[1]));f.style.width=(pr*100)+'%';el.classList.toggle('done',pr>=1);el.classList.toggle('now',pr>0&&pr<1||(t===acc&&t>0&&t<T&&pr===0&&false));acc+=p[1]});
+    const left=T-t;$('dmClock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    let a=0,cur=P.length-1;for(let i=0;i<P.length;i++){if(t<a+P[i][1]){cur=i;break}a+=P[i][1]}
+    if(t>0&&t<T)$('dmP'+cur).classList.add('now');
+    $('dmNote').textContent=t===0?'Press Start.':t>=T?'Time. Thank the presenter: one strength, one question.':`Now: ${P[cur][0]} · ${P[cur][2]}`}
+  function run(step,ms){clearInterval(iv);iv=setInterval(()=>{t=Math.min(T,t+step);render();if(t>=T)clearInterval(iv)},ms)}
+  $('dmStart').onclick=()=>{if(t>=T)t=0;run(1,1000)};$('dmFast').onclick=()=>{t=0;run(3,100)};$('dmReset').onclick=()=>{clearInterval(iv);t=0;render()};
+  render();
+})();
+
+/* ---------- presenter order ---------- */
+(function(){
+  let order=[];
+  function make(){const n=Math.max(2,Math.min(30,Number($('ddN').value)||13));order=Array.from({length:n},(_,i)=>i+1);render()}
+  function render(){$('ddOrder').innerHTML=order.map((s,i)=>`<button type="button" class="ddn" data-i="${i}" style="animation-delay:${i*40}ms"><span>${s}</span><small>#${i+1}</small></button>`).join('')}
+  $('ddShuffle').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}render()};
+  $('ddN').addEventListener('change',make);
+  $('ddOrder').addEventListener('click',e=>{const b=e.target.closest('.ddn');if(b)b.classList.toggle('done')});
+  make();
+})();
+
+/* ---------- course journey ---------- */
+(function(){
+  const J=[['Introduction · Variables','input(), data types, f-strings','Receipt v0.1'],['Statements · Strings','String methods, clean input, aligned output','Receipt v0.2'],['Conditionals','if / elif / else, input validation','Receipt v0.3'],['Lists · Loops','Lists, for and while loops','Cart with many items'],['Dictionaries · Grids','Key → value data, 2D lists','Menu dictionary, seating grid'],['Functions · Modules','def, return, modules, pip','alexcoffee.py module'],['Files · Errors','CSV files, try / except','POS v1.0 (graded)'],['Website blocker','VS Code, pathlib, JSON','Focus Mode v1'],['Time and date','datetime, timedelta, schedules','Focus Mode v2'],['Merge files · Web data','glob, merging CSVs, JSON, a live API','Monthly report in EGP and USD'],['GUI with Tkinter','Widgets, events, grid, ttk, Treeview','Order screen'],['Databases','SQLite, SQL, JOIN, GROUP BY','alexcoffee.db'],['Project','UI and data layers, transactions','Alex Coffee Desktop v1.0'],['Ship it','Git, GitHub, AI, demo day','Public portfolio repo']];
+  const seen=new Set();let pick=13;
+  $('jrChips').innerHTML=J.map((j,i)=>`<button type="button" class="jc ${i>=7?'l2':''}" data-i="${i}" aria-label="Session ${i+1}: ${esc(j[0])}">${i+1}</button>`).join('');
+  function render(){seen.add(pick);[...$('jrChips').children].forEach((b,i)=>{b.classList.toggle('on',i===pick);b.classList.toggle('seen',seen.has(i)&&i!==pick)});
+    const j=J[pick];$('jrCard').innerHTML=`<span class="eyebrow">Session ${pick+1} · Level ${pick<7?1:2}</span><h3>${esc(j[0])}</h3><p class="muted">You learned: ${esc(j[1])}</p><p><b>Project:</b> ${esc(j[2])}</p>`;
+    $('jrBar').style.width=((pick+1)/14*100)+'%';
+    $('jrNote').textContent=pick<7?'Level 1 on Google Colab: the foundations every later session used.':'Level 2 on your own laptop: real files, the web, windows and a database.'}
+  $('jrChips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){pick=Number(b.dataset.i);render()}});
+  render();
+})();
+
+/* ---------- OOP preview: class → objects ---------- */
+(function(){
+  const CODE=['class Order:','    def __init__(self, customer):','        self.customer = customer','        self.items = []','','    def add(self, name, price):','        self.items.append((name, price))','','    def total(self):','        return sum(p for n, p in self.items)'];
+  const STEPS=[
+    {b:'o1 = Order("Mona")',run:s=>{s.o1={customer:'Mona',items:[]}},lines:[1,2,3],out:null,note:'Python runs __init__ and builds a new object from the blueprint. self is that new object.',flash:'o1'},
+    {b:'o2 = Order("Omar")',run:s=>{s.o2={customer:'Omar',items:[]}},lines:[1,2,3],out:null,note:'Same blueprint, a second object. o2 has its own customer and its own empty list.',flash:'o2'},
+    {b:'o1.add("Latte", 45)',run:s=>{s.o1.items.push(['Latte',45])},lines:[5,6],out:null,note:'A method is a function inside the class. Calling it on o1 changes o1 only.',flash:'o1'},
+    {b:'o1.add("Tea", 20)',run:s=>{s.o1.items.push(['Tea',20])},lines:[5,6],out:null,note:'o1 now has two items. o2 is untouched.',flash:'o1'},
+    {b:'o2.add("Croissant", 30)',run:s=>{s.o2.items.push(['Croissant',30])},lines:[5,6],out:null,note:'The same add() method, but self is now o2.',flash:'o2'},
+    {b:'print(o1.total(), o2.total())',run:s=>{},lines:[8,9],out:s=>`${s.o1.items.reduce((a,x)=>a+x[1],0)} ${s.o2.items.reduce((a,x)=>a+x[1],0)}`,note:'Each object answers from its own data: 65 for Mona, 30 for Omar.',flash:null}
+  ];
+  let st,k,log;
+  function reset(){st={};k=0;log=[];render(null,[]);note('Press the first button: create an object from the class.')}
+  function note(t){$('ooNote').textContent=t}
+  function render(flash,lines){
+    $('ooClass').innerHTML=CODE.map((l,i)=>`<span class="${lines.includes(i)?'hl':''}">${hl(l)||' '}</span>`).join('\n');
+    $('ooBtns').innerHTML=STEPS.map((s,i)=>`<button class="btn mono" type="button" data-i="${i}" ${i!==k?'disabled':''} style="font-size:13px;padding:7px 10px">${esc(s.b)}</button>`).join('')+'<button class="btn" type="button" data-r="1">Reset</button>';
+    $('ooObjs').innerHTML=['o1','o2'].filter(n=>st[n]).map(n=>{const o=st[n];return `<div class="oo-obj ${flash===n?'flash':''}"><span class="lbl">${n} · Order object</span><span class="mono">customer → "${esc(o.customer)}"</span><span class="mono">items → [${o.items.map(x=>`("${esc(x[0])}", ${x[1]})`).join(', ')}]</span></div>`}).join('')||'<span class="muted">No objects yet. The class alone holds no order.</span>';
+    $('ooLog').innerHTML=log.length?log.map(l=>l.startsWith('#')?`<span class="tc">${esc(l)}</span>`:hl(l)).join('\n'):'<span class="tc"># your program</span>';
+  }
+  $('ooBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){reset();return}
+    const s=STEPS[Number(b.dataset.i)];if(!s||Number(b.dataset.i)!==k)return;s.run(st);log.push(s.b);if(s.out)log.push('# → '+s.out(st));k++;render(s.flash,s.lines);note(s.note+(k===STEPS.length?' Press Reset to try again.':''))});
+  reset();
+})();
+
+buildAgenda([["Warm-up & demo check", 10, "Warm-up from Session 13", "check"], ["Why version control", 5, "Why version control", "explain"], ["Working folder, staging, repo", 10, "Working folder, staging, repository", "explain"], ["Good commits", 5, "Good commits", "explain"], ["Practice 1 · Local repo", 10, "Practice 1 · Your local repository", "practice"], ["What stays out of the repo", 10, "What stays out of the repo", "explain"], ["Push to GitHub", 10, "Push to GitHub", "explain"], ["README", 5, "A README that sells your project", "explain"], ["Practice 2 · Push + README", 10, "Practice 2 · Push and README", "practice"], ["Checkpoint quiz", 5, "Checkpoint", "check"], ["Break", 10, "Break", "break"], ["AI responsibly", 10, "Using AI to code responsibly", "explain"], ["Test AI code", 5, "Test what the AI gives you", "explain"], ["The 3-minute demo", 5, "The 3-minute demo", "explain"], ["Demo day", 40, "Demo day", "practice"], ["Trace & debug", 10, "Trace the code", "check"], ["Final exit ticket", 10, "Exit ticket", "check"], ["Next level: OOP", 5, "What comes next: classes and objects", "explain"], ["Wrap-up & next steps", 5, "Fourteen sessions, one real app", "explain"]]);
+/* ---------- break timer ---------- */
+(function(){
+  let left=600,id=null;const show=()=>$('breakClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('breakStart').onclick=()=>{if(id){clearInterval(id);id=null;$('breakStart').textContent='Resume'}else{if(left<=0)left=600;id=setInterval(()=>{left--;show();if(left<=0){clearInterval(id);id=null;$('breakStart').textContent='Start break';$('breakClock').textContent="Time's up"}},1000);$('breakStart').textContent='Pause'}};
+  $('breakReset').onclick=()=>{clearInterval(id);id=null;left=600;$('breakStart').textContent='Start break';show()};
+})();
+
+/* ---------- practice timers ---------- */
+document.querySelectorAll('.timer').forEach(el=>{
+  const total=(+el.dataset.min||10)*60;let left=total,id=null;
+  el.innerHTML='<span class="t-display"></span><button class="btn sun t-start" type="button">Start timer</button><button class="btn t-reset" type="button">Reset</button>';
+  const d=el.querySelector('.t-display'),b=el.querySelector('.t-start'),r=el.querySelector('.t-reset');
+  const show=()=>{d.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');el.classList.toggle('done',left===0)};
+  b.onclick=()=>{if(id){clearInterval(id);id=null;b.textContent='Resume'}else{if(left===0)left=total;id=setInterval(()=>{left--;show();if(left<=0){clearInterval(id);id=null;b.textContent='Start timer'}},1000);b.textContent='Pause'}};
+  r.onclick=()=>{clearInterval(id);id=null;left=total;b.textContent='Start timer';show()};show();
+});
+
+/* ---------- watermark + logo badge ---------- */
+(function(){
+  const logo=document.querySelector('img.logo');if(!logo)return;
+  const layer=document.createElement('div');layer.className='wm-layer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);
+  slides.forEach(s=>{if(s.classList.contains('navy'))return;const i=document.createElement('img');i.className='wm-badge';i.alt='';i.setAttribute('aria-hidden','true');i.src=logo.getAttribute('src');s.appendChild(i)});
+})();
+
+/* ---------- quiz engine: mcq · tf · out · fill · bug · order ---------- */
+function QZ(rootId,Q){
+  const root=document.getElementById(rootId);if(!root)return;
+  const TYPES={mcq:['Choose','t-mcq'],tf:['True or false','t-mcq'],out:['Predict the output','t-out'],fill:['Fill the blank','t-fill'],bug:['Find the bug','t-bug'],order:['Put in order','t-order']};
+  const norm=v=>String(v).trim().replace(/^['"]|['"]$/g,'').replace(/\s+/g,' ');
+  let cur=0,st;
+  function init(){st=Q.map(q=>({done:false,ok:false,sel:null,val:'',ord:q.t==='order'?(q.start||shuffle(q.lines.length)):null}));cur=0;render()}
+  function shuffle(n){return [...Array(n).keys()].reverse()}
+  const codeBlock=(c,q)=>q&&q.plain?`<div class="qz-text">${esc(c)}</div>`:`<pre class="code" style="font-size:15px">${hl(c)}</pre>`;
+  const fmt=q=>q.plain?esc:hl;
+  function body(q,s,i){
+    const dis=s.done?'disabled':'';
+    if(q.t==='mcq'||q.t==='tf'){const opts=q.t==='tf'?['True','False']:q.opts;const ans=q.t==='tf'?(q.a?0:1):q.a;
+      return (q.code?codeBlock(q.code,q):'')+`<div class="qz-opts">${opts.map((o,k)=>`<button type="button" class="qz-opt ${s.sel===k?'sel':''} ${s.done&&k===ans?'right':''} ${s.done&&s.sel===k&&k!==ans?'wrong':''}" data-k="${k}" ${dis}>${esc(o)}</button>`).join('')}</div>`}
+    if(q.t==='out')return codeBlock(q.code,q)+`<label class="muted" for="qzin-${rootId}">${esc(q.prompt||'Type exactly what Python prints')}${q.multi?' (separate values with spaces)':''}:</label><input id="qzin-${rootId}" class="qz-in ${s.done?(s.ok?'right':'wrong'):''}" type="text" autocomplete="off" spellcheck="false" value="${esc(s.val)}" ${dis}>`;
+    if(q.t==='fill'){const parts=q.code.split('____');return `<${q.plain?'div class="qz-text"':'pre class="code" style="font-size:15px"'}>${fmt(q)(parts[0])}<input id="qzin-${rootId}" class="qz-in small ${s.done?(s.ok?'right':'wrong'):''}" type="text" autocomplete="off" spellcheck="false" aria-label="missing code" value="${esc(s.val)}" ${dis}>${fmt(q)(parts[1]||'')}</${q.plain?'div':'pre'}>`}
+    if(q.t==='bug')return `<div class="qz-lines ${q.plain?'plain':''}">${q.lines.map((l,k)=>`<button type="button" class="qz-line ${s.sel===k?'sel':''} ${s.done&&k===q.a?'right':''} ${s.done&&s.sel===k&&k!==q.a?'wrong':''}" data-k="${k}" ${dis}><span class="no">${k+1}</span><code>${fmt(q)(l)}</code></button>`).join('')}</div><span class="muted" style="font-size:14px">Click the line with the mistake.</span>`;
+    if(q.t==='order')return `<div class="qz-ord">${s.ord.map((li,pos)=>`<div class="qz-orow ${q.plain?'plain':''} ${s.done?(li===pos?'right':'wrong'):''}"><code>${fmt(q)(q.lines[li])}</code><button type="button" data-up="${pos}" aria-label="Move up" ${dis}>↑</button><button type="button" data-down="${pos}" aria-label="Move down" ${dis}>↓</button></div>`).join('')}</div>`;
+  }
+  function render(){
+    const n=Q.length,score=st.filter(s=>s.ok).length,done=st.filter(s=>s.done).length;
+    let h=`<div class="qz-top"><div class="qz-dots">${Q.map((q,i)=>`<button type="button" class="qz-dot ${i===cur?'cur':''} ${st[i].done?(st[i].ok?'ok':'no'):''}" data-go-q="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}<button type="button" class="qz-dot ${cur===n?'cur':''}" data-go-q="${n}" aria-label="Results">✓</button></div><span class="qz-score">${done}/${n} answered · ${score} correct</span></div>`;
+    if(cur===n){
+      const by={};Q.forEach((q,i)=>{const k=TYPES[q.t][0];by[k]=by[k]||[0,0];by[k][1]++;if(st[i].ok)by[k][0]++});
+      const miss=Q.map((q,i)=>!st[i].ok?i+1:null).filter(Boolean);
+      h+=`<div class="qz-card qz-sum"><span class="eyebrow">Result</span><div class="qz-big">${score}/${n}</div><div class="qz-break">${Object.entries(by).map(([k,v])=>`<div><span>${k}</span><b>${v[0]}/${v[1]}</b></div>`).join('')}</div><p class="muted">${miss.length?`Review next session: question${miss.length>1?'s':''} ${miss.join(', ')}.`:'Everything correct. Well done.'}</p><div class="qz-nav"><button class="btn" type="button" data-qz="reset">Start again</button></div></div>`;
+      root.innerHTML=h;return;
+    }
+    const q=Q[cur],s=st[cur];const tn=q.label||TYPES[q.t][0],tc=TYPES[q.t][1];
+    h+=`<div class="qz-card"><span class="qz-type"><b class="${tc}">${tn}</b>Question ${cur+1} of ${n}</span><div class="qz-q">${esc(q.q||'')}</div>${body(q,s,cur)}`;
+    if(s.done)h+=`<div class="qz-fb ${s.ok?'ok':'no'}">${s.ok?'Correct.':'Not quite.'} <span class="muted">${esc(q.why||'')}${!s.ok&&(q.t==='out'||q.t==='fill')?' Answer: '+esc([].concat(q.a)[0]):''}</span></div>`;
+    h+=`<div class="qz-nav"><button class="btn" type="button" data-qz="prev" ${cur===0?'disabled':''}>← Back</button>${s.done?'':'<button class="btn primary" type="button" data-qz="check">Check</button>'}<button class="btn ${s.done?'primary':''}" type="button" data-qz="next">${cur===n-1?'See result →':'Next →'}</button></div></div>`;
+    root.innerHTML=h;
+    const inp=root.querySelector('#qzin-'+rootId);if(inp&&!s.done){inp.addEventListener('input',e=>{s.val=e.target.value});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}
+  }
+  function check(){
+    const q=Q[cur],s=st[cur];if(s.done)return;
+    if(q.t==='mcq')s.ok=s.sel===q.a;
+    else if(q.t==='tf')s.ok=s.sel===(q.a?0:1);
+    else if(q.t==='bug')s.ok=s.sel===q.a;
+    else if(q.t==='out'||q.t==='fill')s.ok=[].concat(q.a).some(a=>norm(a)===norm(s.val));
+    else if(q.t==='order')s.ok=s.ord.every((v,i)=>v===i);
+    if((q.t==='mcq'||q.t==='tf'||q.t==='bug')&&s.sel===null)return;
+    if((q.t==='out'||q.t==='fill')&&!s.val.trim())return;
+    s.done=true;render();
+  }
+  root.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t||t.disabled)return;const s=st[cur];
+    if(t.dataset.goQ!=null){cur=+t.dataset.goQ;render();return}
+    if(t.dataset.k!=null){s.sel=+t.dataset.k;render();return}
+    if(t.dataset.up!=null){const p=+t.dataset.up;if(p>0){[s.ord[p-1],s.ord[p]]=[s.ord[p],s.ord[p-1]]}render();return}
+    if(t.dataset.down!=null){const p=+t.dataset.down;if(p<s.ord.length-1){[s.ord[p+1],s.ord[p]]=[s.ord[p],s.ord[p+1]]}render();return}
+    const a=t.dataset.qz;if(a==='check')check();if(a==='next'){cur=Math.min(Q.length,cur+1);render()}if(a==='prev'){cur=Math.max(0,cur-1);render()}if(a==='reset')init();
+  });
+  init();
+}
+QZ('qzCheck',[
+  {t:'mcq',q:'Which command puts a change into the staging area?',opts:['git add','git commit','git push','git init'],a:0,why:'git add chooses what goes into the next snapshot.'},
+  {t:'tf',q:'git push saves a new snapshot on your own laptop.',a:false,why:'git commit saves the snapshot locally; git push uploads commits to GitHub.'},
+  {t:'out',code:'from fnmatch import fnmatch\nfiles = ["app.py", "alexcoffee.db", "report.csv", "db.py"]\nignore = ["*.db", "*.csv"]\nkept = [f for f in files if not any(fnmatch(f, p) for p in ignore)]\nprint(kept)',a:["['app.py', 'db.py']","['app.py','db.py']"],why:'.gitignore patterns work like glob: *.db and *.csv are skipped.'},
+  {t:'fill',q:'Connect your local repository to GitHub.',code:'git remote ____ origin https://github.com/you/alex-coffee.git',a:['add'],why:'git remote add gives the GitHub address the nickname origin.'},
+  {t:'bug',q:'You are about to commit these files to a public repo. Which one is a mistake?',lines:['app.py','db.py','README.md','.env        # API_KEY=sk-...','requirements.txt'],a:3,why:'Secrets never go in a repo. Put .env in .gitignore.'},
+  {t:'order',q:'Order the first-time workflow.',lines:['git init','git add .','git commit -m "First version of Alex Coffee Desktop"','git remote add origin https://github.com/you/alex-coffee.git','git push -u origin main'],start:[2,4,0,3,1],why:'Start the repo, stage, commit, connect GitHub, push.'}
+]);
+QZ('qzExit',[
+  {t:'out',code:'menu = {"Latte": 45, "Tea": 20, "Croissant": 30}\ncheap = [name for name, price in menu.items() if price < 40]\nprint(", ".join(sorted(cheap)))',a:['Croissant, Tea'],why:'Tea (20) and Croissant (30) are under 40; sorted alphabetically.'},
+  {t:'out',code:'def is_valid_phone(p):\n    return p.startswith("01") and len(p) == 11\n\nprint(is_valid_phone("01abcdefghi"))',a:['True'],why:'The AI forgot p.isdigit(): letters pass. Test the edge cases.'},
+  {t:'mcq',q:'An AI gives you code that works. What must you do before you submit it?',opts:['Read it, test it, and be able to explain every line','Nothing: it works','Rename the variables so it looks like yours','Ask a second AI and submit'],a:0,why:'You are the author. Working once is not the same as correct.'},
+  {t:'tf',q:'You pushed an API key to a public repo and deleted it in the next commit. The key is safe again.',a:false,why:'Old commits still contain it. Revoke the key and create a new one.'},
+  {t:'fill',q:'Save the exact package versions your project uses.',code:'pip ____ > requirements.txt',a:['freeze'],why:'pip freeze lists every installed package with its version.'},
+  {t:'mcq',q:'Which commit message is best?',opts:['Fix duplicate rows in today\'s orders','fix','final version 2','changes'],a:0,why:'Specific, imperative, says what changed.'},
+  {t:'bug',q:'The report crashes on a day with no orders. Which line raises the error?',lines:['def average(prices):','    return sum(prices) / len(prices)','print(average([]))'],a:1,why:'len([]) is 0 → ZeroDivisionError. Check for an empty list first.'},
+  {t:'order',q:'Order the daily loop after your first push.',lines:['# edit and test your code','git status','git add app.py','git commit -m "Validate quantity 1 to 20"','git push'],start:[3,0,4,2,1],why:'Change, check, stage, commit, upload.'},
+  {t:'out',code:'from datetime import datetime, timedelta\nstart = datetime(2026, 10, 15)\nprint((start + timedelta(weeks=7, days=4)).strftime("%d %b"))',a:['07 Dec'],why:'15 Oct + 53 days = 7 Dec: the date of this last session.'},
+  {t:'mcq',q:'What does a .gitignore file do?',opts:['Tells Git which files never to track','Deletes files you don\'t need','Hides files in Windows Explorer','Ignores errors in your code'],a:0,why:'Patterns like *.db and .venv/ are skipped by git add.'}
+]);
+
+/* ---------- start ---------- */
+let start=0;const h=(location.hash||'').match(/^#s(\d+)$/);if(h)start=Math.min(slides.length,+h[1])-1;
+slides[0].classList.add('active');if(start>0)go(start);else update();
+})();
+</script>
