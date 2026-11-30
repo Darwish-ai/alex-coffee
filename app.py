@@ -1,7 +1,3 @@
-"""app.py - the screen layer of Alex Coffee Desktop.
-
-Rule: this file never writes SQL. It only calls functions from db.py.
-"""
 import sqlite3
 import tkinter as tk
 from tkinter import ttk, messagebox
